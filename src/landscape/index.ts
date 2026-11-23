@@ -13,6 +13,7 @@ import { createAurora } from './effects/aurora';
 import { createSnowfall } from './effects/snowfall';
 import { createShootingStars } from './effects/shootingStars';
 import { createSmoke } from './effects/smoke';
+import { createSnowSparkle } from './effects/snowSparkle';
 import { createCameraRig, type CameraRig } from './camera/cameraRig';
 import { createSnowballs } from './interactions/snowballs';
 import { modelUrls, loadModel } from './loaders/models';
@@ -165,6 +166,16 @@ export function createLandscape(canvas: HTMLCanvasElement, { seed = 1 }: Landsca
   });
   scene.add(snowballs.object);
 
+  // Snow glitters in the moonlight (and faintly green from the aurora
+  // behind the camera). Patches every standard material; only snow shows it.
+  const auroraBackLight = aurora.object.getObjectByName('auroraBackLight') as THREE.DirectionalLight | undefined;
+  const sparkle = createSnowSparkle([
+    { light: moon, gain: 1 },
+    ...(auroraBackLight ? [{ light: auroraBackLight, gain: 0.6 }] : []),
+  ]);
+  sparkle.apply(scene);
+  assetsReady.then(() => sparkle.apply(cabin.object)); // a dropped-in cabin model
+
   // Resize.
   const resize = () => {
     const w = window.innerWidth, h = window.innerHeight;
@@ -181,7 +192,7 @@ export function createLandscape(canvas: HTMLCanvasElement, { seed = 1 }: Landsca
   // Loop. Paused when the tab is hidden; a single still frame for reduced motion.
   const clock = new THREE.Clock();
   let time = 0;
-  const updatables: Updatable[] = [sky, aurora, snowfall, water, shootingStars, smoke, sauna, pier, snowman, snowballs];
+  const updatables: Updatable[] = [sky, aurora, sparkle, snowfall, water, shootingStars, smoke, sauna, pier, snowman, snowballs];
 
   const tick = () => {
     const dt = Math.min(clock.getDelta(), 0.1);
@@ -210,7 +221,7 @@ export function createLandscape(canvas: HTMLCanvasElement, { seed = 1 }: Landsca
 
   // Handy for poking at the scene from the devtools console.
   if (import.meta.env.DEV) {
-    window.landscape = { scene, water, sauna, camera, renderer, aurora, shootingStars, snowman, snowballs, terrain, pier, counts: vegetation.counts, modelUrls, vegetation };
+    window.landscape = { scene, water, sparkle, sauna, camera, renderer, aurora, shootingStars, snowman, snowballs, terrain, pier, counts: vegetation.counts, modelUrls, vegetation };
   }
 
   return {

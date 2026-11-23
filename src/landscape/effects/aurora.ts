@@ -182,6 +182,7 @@ export function createAurora(rng: Rng, {
 
   const BACK_LIGHT = 0.5;
   const backLight = new THREE.DirectionalLight(palette.auroraLow, BACK_LIGHT);
+  backLight.name = 'auroraBackLight';
   backLight.position.set(15, 70, 230); // shines toward the origin (its default target)
   back.add(backLight);
   // Slow surges, never quite dark.
