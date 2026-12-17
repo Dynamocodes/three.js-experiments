@@ -1,5 +1,6 @@
 import { createLandscape } from './landscape';
 import { createAmbience } from './audio/ambience';
+import { mountProfileDesktop } from './profile/desktop';
 
 /** Finds an element the page must have, with a clear error if it doesn't. */
 function required<T extends Element>(selector: string, type: { new (): T; prototype: T }): T {
@@ -10,6 +11,9 @@ function required<T extends Element>(selector: string, type: { new (): T; protot
 
 const canvas = required('#bg', HTMLCanvasElement);
 const landscape = createLandscape(canvas, { seed: 1917 });
+
+const profileRoot = required('#profile-root', HTMLElement);
+const profileUi = mountProfileDesktop(profileRoot);
 
 // Sound starts off: browsers only allow audio after a user gesture.
 const ambience = createAmbience();
@@ -34,6 +38,7 @@ if (import.meta.env.DEV) {
 // Clean up on hot reload so we don't stack WebGL contexts during development.
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
+    profileUi.dispose();
     devTools?.dispose();
     landscape.dispose();
     ambience.dispose();
