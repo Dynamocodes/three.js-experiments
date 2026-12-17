@@ -86,7 +86,7 @@ export interface Editor {
 }
 
 const STYLE = `
-  position: fixed; top: 12px; right: 12px; z-index: 10000; width: 320px;
+  position: fixed; top: 56px; right: 12px; z-index: 10000; width: 320px;
   padding: 12px 14px; border-radius: 10px;
   background: rgba(8, 12, 24, 0.88); color: #e8eefc; border: 1px solid rgba(255, 255, 255, 0.15);
   font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -146,9 +146,10 @@ export function createDevTools(landscape: Landscape) {
   const context: EditorContext = { landscape, view, render, refreshHelp: writeHelp, key, buttonStyle: BUTTON_STYLE };
   const editors = [createCameraEditor(context), createPropEditor(context)];
 
-  // ---------- launcher ----------
+  // ---------- launcher (shown via Dev settings → Level editor) ----------
   const launcher = document.createElement('div');
-  launcher.style.cssText = 'position: fixed; left: 12px; bottom: 12px; z-index: 10000; display: flex; gap: 6px;';
+  launcher.className = 'dev-launcher';
+  launcher.hidden = true;
   const launchStyle = `${BUTTON_STYLE} background: rgba(8, 12, 24, 0.7); color: #e8eefc; font: 12px ui-monospace, Consolas, monospace;`;
   const launchButtons = editors.map((ed) => {
     const b = document.createElement('button');
@@ -175,7 +176,12 @@ export function createDevTools(landscape: Landscape) {
   type Drag = { kind: 'look' | 'slide' | 'editor'; x: number; y: number; startX: number; startY: number };
   let drag: Drag | null = null;
 
+  // Keep dev controls usable while the editor captures input across the page.
+  const isDevControl = (e: Event) => e.target instanceof Element &&
+    (panel.contains(e.target) || e.target.closest('.dev-settings, .dev-launcher, [data-dev-pickers]'));
+
   const onPointerDown = (e: PointerEvent) => {
+    if (isDevControl(e)) return;
     const at = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY };
     if (e.button === 2 || (e.button === 0 && e.shiftKey)) { drag = { kind: 'slide', ...at }; return; }
     if (e.button !== 0) return;
@@ -199,15 +205,16 @@ export function createDevTools(landscape: Landscape) {
     drag = null;
   };
   const onWheel = (e: WheelEvent) => {
+    if (isDevControl(e)) return;
     e.preventDefault();
     view.dolly(-Math.sign(e.deltaY) * (e.shiftKey ? 3 : 1));
     render();
   };
   const onContextMenu = (e: Event) => e.preventDefault();
 
-  // Swallow page clicks (snowballs, links) while open, except on the panel.
+  // Swallow page clicks (snowballs, links) while open, except on dev controls.
   const blockClicks = (e: MouseEvent) => {
-    if (e.target instanceof Node && panel.contains(e.target)) return;
+    if (isDevControl(e)) return;
     e.stopPropagation();
     e.preventDefault();
   };
@@ -276,9 +283,6 @@ export function createDevTools(landscape: Landscape) {
     }
   }
 
-  // Panel buttons. Pointer events stop here so dragging on the panel doesn't move anything.
-  panel.addEventListener('pointerdown', (e) => e.stopPropagation());
-  panel.addEventListener('wheel', (e) => e.stopPropagation());
   panel.addEventListener('click', (e) => {
     const action = (e.target as HTMLElement).closest<HTMLElement>('[data-action]')?.dataset.action;
     if (action === 'save') void save();
@@ -289,6 +293,8 @@ export function createDevTools(landscape: Landscape) {
   const onKey = (e: KeyboardEvent) => {
     if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Shortcuts only while the level editor launcher is enabled in Dev settings.
+    if (launcher.hidden) return;
     const ed = editors.find((x) => x.shortcut === e.code);
     if (ed) { toggle(ed); return; }
     if (!editor) return;
@@ -302,6 +308,10 @@ export function createDevTools(landscape: Landscape) {
 
   return {
     close,
+    setLauncherVisible(visible: boolean) {
+      launcher.hidden = !visible;
+      if (!visible) close();
+    },
     dispose() {
       close();
       window.removeEventListener('keydown', onKey);
