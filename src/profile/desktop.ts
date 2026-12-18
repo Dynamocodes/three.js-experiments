@@ -1,4 +1,5 @@
 import {
+  formatMonth,
   formatPeriod,
   hobbies,
   learning,
@@ -8,98 +9,202 @@ import {
   work,
 } from './data';
 
-const NEOFETCH_ART = `
-      .·:·.
-   .·´  |  \`·.
-  ·     |     ·
-  │  ··:|:··  │
-  │ ·´  |  \`· │
-   ·.   |   .·
-     \`·.|·´
-`.trimEnd();
+import { icon, techMarks, type Icon } from './icons';
+import { thumbnail } from './artwork';
+import { toulouseClock } from './toulouse';
+import { fileLink, isEditor, mountEditor } from './editor';
 
-function windowChrome(title: string): string {
-  return `
-    <header class="win__bar">
-      <span class="win__dots" aria-hidden="true">
-        <i class="win__dot win__dot--close"></i>
-        <i class="win__dot win__dot--min"></i>
-        <i class="win__dot win__dot--max"></i>
-      </span>
-      <span class="win__title">${title}</span>
-      <span class="win__spacer" aria-hidden="true"></span>
-    </header>
-  `.trim();
+const sections = {
+  desktop: 'Desktop',
+  projects: 'Projects',
+  work: 'Experience',
+  stack: 'Tech stack',
+  contact: 'About & contact',
+};
+type Section = keyof typeof sections;
+const pages = Object.keys(sections) as Section[];
+const accents = { Mint: '#80f1c1', Sky: '#88ccff', Lilac: '#c4adff', Rose: '#ffaac4', Amber: '#ffcb82' };
+const widgetNames = {
+  projects: 'Featured projects',
+  clock: 'Local time',
+  work: 'Experience',
+  stack: 'Tech stack',
+  languages: 'Spoken languages',
+  interests: 'Interests',
+  links: 'Contact links',
+};
+const defaults = { accent: 'Mint', flipped: false, reduced: false, hidden: ['languages', 'interests', 'links'] };
+const key = 'revontulet.desktop';
+function preferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return {
+      accent: Object.hasOwn(accents, saved.accent) ? saved.accent : defaults.accent,
+      flipped: saved.flipped === true,
+      reduced: saved.reduced === true,
+      hidden: Array.isArray(saved.hidden) ? Object.keys(widgetNames).filter(id => saved.hidden.includes(id)) : defaults.hidden,
+    };
+  } catch {
+    return { ...defaults };
+  }
 }
 
-function buildDesktopMarkup(): string {
-  const langLine = profile.languages.map(l => `${l.name} ${l.level}`).join(' · ');
-  const skillLines = skillGroups
-    .map(g => `  <span class="nf__key">${g.category}</span>  ${g.skills.join(', ')}`)
-    .join('\n');
+function button(name: Icon, label: string, action: string) {
+  return `<button type="button" class="icon-btn" ${action} aria-label="${label}" title="${label}">${icon(name, 18)}</button>`;
+}
 
-  const workRows = work
-    .map(
-      (job) => `
-      <li class="timeline__item">
-        <div class="timeline__meta">
-          <span class="timeline__org">${job.organization}</span>
-          <span class="timeline__when">${formatPeriod(job.period)}</span>
-        </div>
-        <h3 class="timeline__role">${job.title}</h3>
-        ${job.category ? `<p class="timeline__tag">${job.category}</p>` : ''}
-        <p class="timeline__desc">${job.description}</p>
-      </li>`,
-    )
-    .join('');
+function heading(name: Icon, title: string, href?: Section) {
+  const count = name === 'projects' ? projects.length : name === 'work' ? work.length : name === 'school' ? learning.length : null;
+  return `<header class="widget-title"><h2>${icon(name)}${title}</h2>
+    ${href ? `<a href="#${href}" aria-label="View all ${sections[href].toLowerCase()}">View all${count ? ' ' + count : ''} ${icon('right', 15)}</a>`
+      : count ? `<span class="entry-count">${count}</span>` : ''}</header>`;
+}
 
-  const projectCards = projects
-    .slice(0, 8)
-    .map(
-      (p) => `
-      <article class="proj">
-        <div class="proj__top">
-          <h3 class="proj__name">${p.title}</h3>
-          <span class="proj__type">${p.project_type}</span>
-        </div>
-        <p class="proj__cat">${p.category ?? p.organization ?? ''}</p>
-        <p class="proj__desc">${p.description}</p>
-        <p class="proj__when">${formatPeriod(p.period)}</p>
-      </article>`,
-    )
-    .join('');
+const peaks = String.raw`
+     +                    .    ✦
+               .      ▄██▄
+        .            ▐██▀     .
+   ✧         ▄        ▀▀
+            ███       ▄
+           █▀░██     ███
+      ▄   ██░▒███   █▀░██
+     ███ █▀  ░▒███ ██░▒███
+    █▀░██ ▄█▄ ░▒████ ░ ▒███
+   █▀░▒█ █████ ░▒██ ▄██▄ ▀██
+  █▀ ▄█ █▓▓████ ▒▒ ██████▄ ██
+ ▄█▄██ █▓▓▓▓████ ▄█▓▓██████ ██▄
+▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀`.trimEnd().slice(1);
 
-  const skillChips = skillGroups
-    .map(
-      (g) => `
-      <div class="skills__group">
-        <h3 class="skills__label">${g.category}</h3>
-        <div class="skills__chips">
-          ${g.skills.map((s) => `<span class="chip">${s}</span>`).join('')}
-        </div>
-      </div>`,
-    )
-    .join('');
+function terminal() {
+  const fields = { Name: profile.name, Role: profile.role, Company: work[0].organization, Location: profile.location };
+  return `<article class="widget terminal" aria-label="Profile terminal">
+    <header class="titlebar">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>${icon('terminal', 15)} ~/.config/neofetch</span>
+      ${button('expand', 'Expand terminal', 'data-expand')}
+    </header>
+    <div class="fetch">
+      <pre aria-hidden="true">${peaks}</pre>
+      <div>
+        <strong>${profile.host.replace('@', '<span>@</span>')}</strong>
+        <dl>${Object.entries(fields).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+        <div class="palette" aria-hidden="true">${['#f88b98','#ffb47c','#ffda86','#91e9aa','#77dfd7','#81bbff','#ad99f8','#f4acdf'].map(c => `<i style="background:${c}"></i>`).join('')}</div>
+      </div>
+    </div>
+    <div class="terminal-extra">
+      <b>$ cat about.txt</b>
+      <p>${profile.summary}</p>
+      <b>$ cat stack.json</b>
+      <dl>${skillGroups.map(group => `<dt>${group.category}</dt><dd>${group.skills.join(', ')}</dd>`).join('')}</dl>
+    </div>
+    <form class="prompt">
+      <output aria-live="polite"></output>
+      <label><b>➜</b> <span>~</span>
+        <input aria-label="Terminal command" placeholder="Type help for commands" autocomplete="off" spellcheck="false" autocapitalize="off"/>
+      </label>
+    </form>
+  </article>`;
+}
 
-  const eduRows = learning
-    .map(
-      (e) => `
-      <li class="edu__item">
-        <div class="edu__meta">
-          <span class="edu__school">${e.organization}</span>
-          <span class="edu__when">${formatPeriod(e.period)}</span>
-        </div>
-        <h3 class="edu__title">${e.title}</h3>
-        <p class="edu__desc">${e.description}</p>
-      </li>`,
-    )
-    .join('');
+function gallery(featured = false) {
+  return `<div class="gallery">${projects.slice(0, featured ? 3 : projects.length).map(p =>
+    `<button class="project" data-project="${p.id}">
+      ${thumbnail(p)}<strong>${p.title}${icon('open', 16)}</strong></button>`).join('')}</div>`;
+}
 
+function jobs(compact = false) {
+  return work.slice(0, compact ? 3 : work.length).map((w, index) => {
+    const year = (s?: string | null) => s?.slice(0, 4) ?? 'Now';
+    const date = compact ? `${year(w.period.start)} – ${year(w.period.end)}` : formatPeriod(w.period);
+    return `<div class="job">
+      <span class="org org-${index}" aria-hidden="true">${w.organization.charAt(0)}</span>
+      <div><h3><a href="${fileLink(w.id)}" title="Open experience in editor">${w.organization}${icon('open', 13)}</a></h3>
+        <span>${compact && !index ? 'Founder & engineer' : w.title}</span></div>
+      <time>${date}</time>
+      ${compact ? '' : `<p>${w.description}</p>`}
+    </div>`;
+  }).join('');
+}
+
+const contactLinks = ([
+  ['contact', profile.links.email, profile.links.email.slice(7)],
+  ['github', profile.links.github, 'GitHub'],
+  ['linkedin', profile.links.linkedin, 'LinkedIn'],
+] as const).map(([symbol, url, title]) =>
+  `<a href="${url}" ${symbol === 'contact' ? '' : 'target="_blank" rel="noreferrer"'}>
+    ${icon(symbol)}${title}${icon('open', 16)}
+  </a>`).join('');
+
+function overview() {
+  return `<div class="main-tiles">
+    ${terminal()}
+    <section class="widget featured" data-widget="projects">
+      ${heading('projects', 'Featured projects', 'projects')}${gallery(true)}
+    </section>
+    <section class="widget" data-widget="interests">
+      ${heading('mountain', 'Interests')}${chips(hobbies)}
+    </section>
+    <section class="widget shortcuts" data-widget="links">${contactLinks}</section>
+  </div>
+  <div class="side-tiles">
+    <section class="widget local-time" data-widget="clock" aria-label="Local time">
+      ${toulouseClock}
+      <div><span>${icon('pin', 15)}${profile.location}</span><time></time><span class="date"></span></div>
+    </section>
+    <section class="widget recent" data-widget="work">
+      ${heading('work', 'Experience', 'work')}${jobs(true)}
+    </section>
+    <section class="widget tools" data-widget="stack">
+      ${heading('stack', 'Tech stack', 'stack')}<div class="marks">${techMarks}</div>
+    </section>
+    <section class="widget spoken" data-widget="languages">
+      ${heading('terminal', 'Spoken languages')}
+      ${profile.languages.map(l => `<span>${l.name}<b>${l.level}</b></span>`).join('')}
+    </section>
+  </div>`;
+}
+
+const chips = (items: string[]) => `<div class="chips">${items.map(item => `<span>${item}</span>`).join('')}</div>`;
+function content(section: Section) {
+  switch (section) {
+    case 'desktop': return overview();
+    case 'projects': return `<section class="widget library">${heading('projects', 'Projects')}${gallery()}</section>`;
+    case 'work': return `<section class="widget">${heading('work', 'Experience')}${jobs()}</section>
+      <section class="widget">${heading('school', 'Education')}${learning.map(item =>
+        `<div class="entry"><time>${formatPeriod(item.period)}</time><h3>${item.organization}</h3>
+        <p>${item.title}</p><p>${item.description}</p></div>`).join('')}</section>`;
+    case 'stack': return `<section class="widget">${heading('stack', 'Tech stack')}
+      ${skillGroups.map(group => `<div class="entry"><h3>${group.category}</h3>${chips(group.skills)}</div>`).join('')}</section>
+      <section class="widget">${heading('terminal', 'Languages')}
+        ${profile.languages.map(l => `<div class="language">${l.name}<b>${l.level}</b></div>`).join('')}
+      </section>`;
+    case 'contact': return `<section class="widget bio">${heading('mountain', profile.name)}
+      <p>${profile.summary}</p><p>${profile.location}</p>
+      <div class="entry"><h3>Interests</h3>${chips(hobbies)}</div></section>
+      <section class="widget links">${heading('contact', 'Contact')}
+      ${contactLinks}</section>`;
+  }
+}
+
+function settings() {
+  return `<dialog class="widget preferences" aria-label="Customize desktop">
+    <header><h2>${icon('settings')}Customize desktop</h2>${button('close','Close settings','data-close')}</header>
+    <h3>Accent color</h3>
+    <div class="colors">${Object.entries(accents).map(([name, value]) =>
+      `<button data-accent="${name}" style="background:${value}" aria-label="${name}" title="${name}">${icon('check')}</button>`).join('')}</div>
+    <h3>Desktop widgets</h3>
+    ${Object.entries({...widgetNames, flipped: 'Reverse column order', reduced: 'Reduce desktop motion'}).map(([id,title]) =>
+      `${id === 'flipped' ? '<h3>Layout and motion</h3>' : ''}<label>${title}<input type="checkbox" role="switch" name="${id}"></label>`).join('')}
+    <button class="reset" data-reset>Restore defaults</button>
+  </dialog>`;
+}
+
+function buildDesktopMarkup() {
   return `
     <div class="scene-scrim" aria-hidden="true"></div>
     <div class="scene-veil" aria-hidden="true"></div>
 
-    <section class="hero" data-font="fira" aria-label="Introduction">
+    <section class="hero" id="top" data-font="fira" aria-label="Lock screen">
       <div class="hero__widgets" data-style="statusline">
         <p class="hero__geo">
           <span class="hero__geo-mark" aria-hidden="true">~</span>
@@ -117,81 +222,49 @@ function buildDesktopMarkup(): string {
         <h1 class="hero__name">${profile.name}</h1>
         <p class="hero__role">${profile.role}</p>
       </div>
-      <p class="hero__hint"><span>scroll to open desktop</span></p>
+      <button type="button" class="unlock" aria-label="Unlock">
+        ${icon('lock', 18)}
+        <span class="unlock__label">Unlock</span>
+        <span class="unlock__password" aria-hidden="true">••••••••</span>
+      </button>
     </section>
 
-    <section class="desktop-pin" id="desktop" aria-label="Profile desktop">
-      <div class="desktop">
-        <header class="waybar">
-          <div class="waybar__left">
-            <span class="waybar__logo" aria-hidden="true">◇</span>
-            <nav class="waybar__workspaces" aria-label="Sections">
-              <a href="#win-fetch" class="ws is-active">1 fetch</a>
-              <a href="#win-work" class="ws">2 work</a>
-              <a href="#win-projects" class="ws">3 projects</a>
-              <a href="#win-stack" class="ws">4 stack</a>
-            </nav>
-          </div>
-          <div class="waybar__center">${profile.host}</div>
-          <div class="waybar__right">
-            <a class="waybar__link" href="${profile.links.github}" target="_blank" rel="noreferrer">github</a>
-            <a class="waybar__link" href="${profile.links.linkedin}" target="_blank" rel="noreferrer">linkedin</a>
-            <a class="waybar__link" href="${profile.links.email}">mail</a>
-            <time class="waybar__clock" datetime=""></time>
-          </div>
-        </header>
-
-        <div class="desktop__stage">
-          <article class="win win--fetch" id="win-fetch">
-            ${windowChrome('~/.config/neofetch')}
-            <div class="win__body nf">
-              <pre class="nf__art" aria-hidden="true">${NEOFETCH_ART}</pre>
-              <div class="nf__info">
-                <p class="nf__host"><span class="nf__user">${profile.name.split(' ')[0].toLowerCase()}</span>@<span class="nf__machine">dynamo</span></p>
-                <p class="nf__rule" aria-hidden="true">────────────────────</p>
-                <p><span class="nf__key">Role</span>      ${profile.role}</p>
-                <p><span class="nf__key">Based in</span>  ${profile.location}</p>
-                <p><span class="nf__key">Company</span>   Dynamo Solutions</p>
-                <p><span class="nf__key">Languages</span> ${langLine}</p>
-                <p><span class="nf__key">Hobbies</span>   ${hobbies.join(', ')}</p>
-                <p class="nf__rule" aria-hidden="true">────────────────────</p>
-${skillLines}
-                <p class="nf__prompt"><span class="nf__user">$</span> cat about.txt<span class="nf__cursor" aria-hidden="true"></span></p>
-                <p class="nf__about">${profile.summary}</p>
-              </div>
-            </div>
-          </article>
-
-          <article class="win win--work" id="win-work">
-            ${windowChrome('experience/ — journalctl')}
-            <div class="win__body">
-              <ul class="timeline">${workRows}</ul>
-            </div>
-          </article>
-
-          <article class="win win--projects" id="win-projects">
-            ${windowChrome('~/projects')}
-            <div class="win__body proj-grid">${projectCards}</div>
-          </article>
-
-          <article class="win win--stack" id="win-stack">
-            ${windowChrome('stack.json')}
-            <div class="win__body">
-              <div class="skills">${skillChips}</div>
-              <div class="edu">
-                <h3 class="edu__heading">education/</h3>
-                <ul class="edu__list">${eduRows}</ul>
-              </div>
-            </div>
-          </article>
+    <section class="desktop" id="desktop" aria-label="Profile desktop" inert>
+      <header class="waybar">
+        <div>
+          <a class="brand" href="#top" title="Back to Lapland" aria-label="Back to Lapland">${icon('mountain',24)}</a>
+          <div class="spaces">${pages.map(id => `<a href="#${id}" title="${sections[id]}" aria-label="${sections[id]}"></a>`).join('')}</div>
+          <span class="space-name"></span>
         </div>
+        <span class="host">${profile.host}</span>
+        <div>
+          <span class="weather">${icon('snow',16)} Lapland <span><span data-temp>—</span>°C</span></span>
+          <button data-audio aria-label="Toggle ambient sound">
+            <span class="wave">${[6,11,16,10,7,13,9,5].map(h => `<i style="height:${h}px"></i>`).join('')}</span>
+            <span class="speaker"></span>
+          </button>
+          ${button('lock','Lock desktop','data-lock')}
+          ${button('settings','Customize desktop','data-settings')}
+        </div>
+      </header>
+      <div class="workspaces">
+        <div class="overview-space">
+          <div class="viewport"><div class="stage" tabindex="-1"></div></div>
+          <nav class="dock" aria-label="Portfolio sections">
+            ${pages.map(id => `<a href="#${id}" aria-label="${sections[id]}" title="${sections[id]}">${icon(id,22)}<span>${sections[id]}</span></a>`).join('')}
+            ${button('settings','Desktop settings','data-settings')}
+          </nav>
+        </div>
+        <section class="editor-space" aria-label="Portfolio editor" inert></section>
       </div>
+      <nav class="workspace-dock" aria-label="Desktops">
+        <a href="#desktop" aria-label="Overview" title="Overview (Alt + ↑)" aria-keyshortcuts="Alt+ArrowUp">${icon('desktop')}<span>Overview</span></a>
+        <a href="#editor" aria-label="Editor" title="Editor (Alt + ↓)" aria-keyshortcuts="Alt+ArrowDown">${icon('editor',22)}<span>Editor</span></a>
+      </nav>
+      ${settings()}
+      <dialog class="widget detail" aria-label="Project details"></dialog>
     </section>
   `;
-}
-
-function clamp01(n: number): number {
-  return Math.min(1, Math.max(0, n));
 }
 
 /** Live °C for a lake-ish spot in Finnish Lapland (Open-Meteo, no key). */
@@ -211,99 +284,252 @@ async function loadLaplandTemp(els: Iterable<HTMLElement>): Promise<void> {
     if (typeof t !== 'number') throw new Error('missing temp');
     setAll(String(Math.round(t)));
   } catch {
-    setAll('−18');
+    setAll('—');
   }
 }
 
-function updateClock(el: HTMLTimeElement): void {
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  el.textContent = `${hh}:${mm}`;
-  el.dateTime = now.toISOString();
-}
+const timeZone = 'Europe/Paris';
+const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'long', month: 'long', day: 'numeric' });
 
-/**
- * Mounts the hero + riched Linux desktop overlay into `root`,
- * and drives blur / darken / reveal from scroll.
- */
-export function mountProfileDesktop(root: HTMLElement): {
-  dispose(): void;
-  hero: HTMLElement;
-  widgets: HTMLElement;
-} {
+export function mountProfileDesktop(root: HTMLElement) {
   root.innerHTML = buildDesktopMarkup();
+  const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const hero = find('.hero');
+  const widgets = find('.hero__widgets');
+  const desktop = find('.desktop');
+  const unlock = find<HTMLButtonElement>('.unlock');
+  const stage = find('.stage');
+  const viewport = find('.viewport');
+  const prefs = find<HTMLDialogElement>('.preferences');
+  const detail = find<HTMLDialogElement>('.detail');
+  const audio = find('[data-audio]');
+  const sound = document.querySelector<HTMLButtonElement>('#sound-toggle')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const events = new AbortController();
+  const { signal } = events;
+  const overviewSpace = find('.overview-space');
+  const editorSpace = find('.editor-space');
+  const editor = mountEditor(editorSpace, signal);
+  const switcher = find('.workspace-dock');
+  let config = preferences();
+  let active: Section;
+  let resumeHash = '#desktop';
+  let unlockTimer: number | undefined;
+  let currentProject = 0;
 
-  const scrim = root.querySelector<HTMLElement>('.scene-scrim')!;
-  const veil = root.querySelector<HTMLElement>('.scene-veil')!;
-  const hero = root.querySelector<HTMLElement>('.hero')!;
-  const widgets = root.querySelector<HTMLElement>('.hero__widgets')!;
-  const desktop = root.querySelector<HTMLElement>('.desktop')!;
-  const clock = root.querySelector<HTMLTimeElement>('.waybar__clock')!;
-  const tempEls = root.querySelectorAll<HTMLElement>('[data-temp]');
-  const workspaceLinks = [...root.querySelectorAll<HTMLAnchorElement>('.waybar__workspaces .ws')];
+  function updateClock() {
+    const clock = find<HTMLTimeElement>('.local-time time');
+    if (!clock) return;
+    const now = new Date();
+    clock.textContent = timeFormat.format(now);
+    clock.dateTime = now.toISOString();
+    find('.date').textContent = dateFormat.format(now);
+  }
 
-  // Production defaults: statusline widgets + Fira Code (favorited mono).
-  // On :root so fixed chrome outside .hero (sound toggle) shares the face.
-  document.documentElement.style.setProperty('--font-hero', '"Fira Code", ui-monospace, monospace');
+  function syncAudio() {
+    const pressed = sound.getAttribute('aria-pressed')!;
+    audio.setAttribute('aria-pressed', pressed);
+    audio.title = sound.getAttribute('aria-label')!;
+    find('.speaker').innerHTML = sound.querySelector('svg')!.outerHTML;
+  }
 
-  updateClock(clock);
-  const clockTimer = window.setInterval(() => updateClock(clock), 30_000);
-  void loadLaplandTemp(tempEls);
+  unlock.addEventListener('click', () => {
+    if (unlockTimer !== undefined) return;
+    if (desktop.classList.contains('reduced')) {
+      location.hash = resumeHash;
+      return;
+    }
+    unlock.setAttribute('aria-busy', 'true');
+    unlock.setAttribute('aria-label', 'Unlocking');
+    unlockTimer = window.setTimeout(() => {
+      location.hash = resumeHash;
+    }, 1200);
+  }, { signal });
 
-  let ticking = false;
+  function applyPreferences(save = false) {
+    desktop.style.setProperty('--accent', accents[config.accent as keyof typeof accents]);
+    desktop.classList.toggle('reduced', config.reduced || reduce.matches);
+    stage.classList.toggle('flipped', config.flipped);
+    for (const tile of stage.querySelectorAll<HTMLElement>('[data-widget]')) {
+      tile.hidden = config.hidden.includes(tile.dataset.widget!);
+    }
+    for (const color of prefs.querySelectorAll<HTMLButtonElement>('[data-accent]')) {
+      color.setAttribute('aria-pressed', String(config.accent === color.dataset.accent));
+    }
+    for (const input of prefs.querySelectorAll('input')) {
+      input.checked = input.name === 'flipped' || input.name === 'reduced'
+        ? config[input.name] : !config.hidden.includes(input.name);
+    }
+    if (save) {
+      try { localStorage.setItem(key, JSON.stringify(config)); } catch { /* Session only. */ }
+    }
+  }
 
-  const syncScroll = () => {
-    ticking = false;
-    const vh = window.innerHeight || 1;
-    const y = window.scrollY;
+  function showPage(id: Section) {
+    if (active !== id || stage.classList.contains('expanded')) {
+      const backwards = pages.indexOf(id) < pages.indexOf(active);
+      active = id;
+      stage.classList.remove('expanded');
+      stage.dataset.section = id;
+      stage.setAttribute('aria-label', sections[id]);
+      stage.style.setProperty('--shift', backwards ? '-25px' : '25px');
+      stage.innerHTML = content(id);
+      applyPreferences();
+      updateClock();
+    }
+    viewport.scrollTop = 0;
+  }
 
-    // Hero holds briefly, then the soft scrim hands off to the desktop veil.
-    const reveal = clamp01((y - vh * 0.08) / (vh * 0.55));
-    const blurPx = reveal * 16;
-    const dark = reveal * 0.78;
+  function navigate(initial = false) {
+    const hash = location.hash.slice(1);
+    const section = pages.find(id => id === hash);
+    const reading = isEditor(hash);
+    const live = !!section || reading;
+    const wasLocked = desktop.inert;
+    window.clearTimeout(unlockTimer);
+    unlockTimer = undefined;
+    if (detail.open) detail.close();
+    if (prefs.open) prefs.close();
+    desktop.inert = !live;
+    hero.inert = live;
+    desktop.classList.toggle('is-live', live);
+    if (!live) {
+      unlock.removeAttribute('aria-busy');
+      unlock.setAttribute('aria-label', 'Unlock');
+      if (initial) showPage('desktop');
+      else unlock.focus({ preventScroll: true });
+      return;
+    }
 
-    // Crossfade: gradient wash out → full dark+blur in. No hard seam.
-    scrim.style.opacity = String(1 - reveal);
-    veil.style.opacity = String(reveal);
-    veil.style.backdropFilter = `blur(${blurPx.toFixed(1)}px) saturate(${(1 + reveal * 0.4).toFixed(2)})`;
-    veil.style.setProperty('-webkit-backdrop-filter', veil.style.backdropFilter);
-    veil.style.background = `rgba(2, 6, 14, ${dark.toFixed(3)})`;
+    overviewSpace.inert = reading;
+    editorSpace.inert = !reading;
+    desktop.classList.toggle('in-editor', reading);
+    const id = section ?? 'desktop';
+    if (initial || (!reading && (!wasLocked || active !== id))) showPage(id);
+    if (reading) {
+      editor.open(hash);
+      if (location.hash !== editor.href) history.replaceState(null, '', editor.href);
+    }
+    find('.space-name').textContent = reading ? 'Editor' : sections[id];
+    for (const link of desktop.querySelectorAll<HTMLAnchorElement>('.spaces a, .dock a, .workspace-dock a')) {
+      const current = switcher.contains(link)
+        ? link.hash === (reading ? '#editor' : '#desktop')
+        : !reading && link.hash === '#' + id;
+      if (current) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    resumeHash = location.hash;
+    if (!reading && !initial) stage.focus({ preventScroll: true });
+  }
 
-    const heroOut = clamp01(y / (vh * 0.45));
-    hero.style.opacity = String(1 - heroOut);
-    hero.style.transform = `translate3d(0, ${(-heroOut * 56).toFixed(1)}px, 0)`;
-    hero.style.pointerEvents = heroOut > 0.85 ? 'none' : 'auto';
+  function showProject(index: number) {
+    const focused = detail.querySelector<HTMLElement>(':focus')?.dataset.step;
+    currentProject = (index + projects.length) % projects.length;
+    const p = projects[currentProject];
+    const dates = p.status === 'On hold'
+      ? `Started ${formatMonth(p.period.start)}`
+      : formatPeriod(p.period);
+    detail.innerHTML = `<header><span>~/projects &nbsp; ${currentProject + 1} / ${projects.length}</span>
+      ${button('close','Close project','data-close')}</header>
+      ${thumbnail(p)}<h2>${p.title}</h2><p>${p.description}</p>
+      <a class="read-file" href="${fileLink(p.id)}">${icon('editor', 17)} Open in editor ${icon('open', 14)}</a>
+      <footer><span>${p.organization ?? 'Personal project'}${p.status ? ' · ' + p.status : ''}<br>${dates}</span>
+        ${button('left','Previous project','data-step="-1"')}${button('right','Next project','data-step="1"')}</footer>`;
+    if (!detail.open) detail.showModal();
+    else find(focused ? `[data-step="${focused}"]` : '.detail [data-close]').focus({ preventScroll: true });
+    detail.scrollTop = 0;
+  }
 
-    desktop.style.opacity = String(reveal);
-    desktop.style.transform = `translate3d(0, ${((1 - reveal) * 28).toFixed(1)}px, 0)`;
-    desktop.classList.toggle('is-live', reveal > 0.35);
-  };
+  root.addEventListener('click', event => {
+    const target = event.target as Element;
+    if (target instanceof HTMLDialogElement) {
+      const rect = target.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) target.close();
+    }
+    const link = target.closest('a');
+    if (link && link.hash && link.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      navigate();
+    }
+    const btn = target.closest('button');
+    if (!btn) return;
+    const data = btn.dataset;
+    if ('settings' in data) prefs.showModal();
+    if ('close' in data) btn.closest('dialog')?.close();
+    if ('audio' in data) sound.click();
+    if ('lock' in data) location.hash = 'top';
+    if ('expand' in data) {
+      const expanded = stage.classList.toggle('expanded');
+      btn.setAttribute('aria-label', btn.title = expanded ? 'Restore terminal' : 'Expand terminal');
+      btn.setAttribute('aria-pressed', String(expanded));
+      viewport.scrollTop = 0;
+      if (!expanded) btn.focus({ preventScroll: true });
+    }
+    if (data.project) showProject(projects.findIndex(p => p.id === data.project));
+    if (data.step) {
+      showProject(currentProject + Number(data.step));
+    }
+    if (data.accent || 'reset' in data) {
+      config = data.accent ? { ...config, accent: data.accent } : { ...defaults };
+      applyPreferences(true);
+    }
+  }, { signal });
 
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(syncScroll);
-  };
+  prefs.addEventListener('change', event => {
+    const { name, checked } = event.target as HTMLInputElement;
+    if (name === 'flipped' || name === 'reduced') config[name] = checked;
+    else config.hidden = checked ? config.hidden.filter(id => id !== name) : [...config.hidden, name];
+    applyPreferences(true);
+  });
 
-  const onWorkspaceClick = (event: Event) => {
-    const link = event.currentTarget as HTMLAnchorElement;
-    workspaceLinks.forEach((a) => a.classList.toggle('is-active', a === link));
-  };
+  stage.addEventListener('submit', event => {
+    event.preventDefault();
+    const input = find<HTMLInputElement>('.prompt input');
+    const output = find('output');
+    const command = input.value.toLowerCase().trim();
+    input.value = '';
+    if (!command) return;
+    const page = pages.find(id => id === command);
+    if (page) location.hash = page;
+    else if (command === 'editor' || command === 'nvim' || command === 'zed') location.hash = 'editor';
+    else if (command === 'settings') prefs.showModal();
+    else if (command === 'clear' || command === 'neofetch') output.textContent = '';
+    else if (command === 'whoami' || command === 'cat about.txt') output.textContent = profile.summary;
+    else output.textContent = `${command === 'help' ? '' : 'Unknown command. Try '}whoami · editor · projects · work · stack · contact · settings · clear`;
+  });
 
-  workspaceLinks.forEach((a) => a.addEventListener('click', onWorkspaceClick));
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  syncScroll();
+  document.addEventListener('keydown', event => {
+    if (prefs.open) return;
+    if (detail.open) {
+      if (event.key === 'ArrowLeft') showProject(currentProject - 1);
+      if (event.key === 'ArrowRight') showProject(currentProject + 1);
+    } else if (!desktop.classList.contains('is-live')) return;
+    else if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault();
+      location.hash = event.key === 'ArrowUp' ? 'desktop' : 'editor';
+    } else if (overviewSpace.inert) editor.keydown(event);
+    else if (event.key === 'Escape') {
+      if (stage.classList.contains('expanded')) find('[data-expand]').click();
+      else if (active !== 'desktop') location.hash = 'desktop';
+    }
+  }, { signal });
+  window.addEventListener('hashchange', () => navigate(), { signal });
+  reduce.addEventListener('change', () => applyPreferences(), { signal });
+  sound.addEventListener('click', () => queueMicrotask(syncAudio), { signal });
+
+  navigate(true);
+  syncAudio();
+  const clockTimer = window.setInterval(updateClock, 10_000);
+  void loadLaplandTemp(root.querySelectorAll<HTMLElement>('[data-temp]'));
 
   return {
     hero,
     widgets,
     dispose() {
+      events.abort();
+      window.clearTimeout(unlockTimer);
       window.clearInterval(clockTimer);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      workspaceLinks.forEach((a) => a.removeEventListener('click', onWorkspaceClick));
       root.innerHTML = '';
     },
   };
