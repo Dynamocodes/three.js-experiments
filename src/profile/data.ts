@@ -1,6 +1,6 @@
 /**
  * Curated Careeroo export for the portfolio desktop.
- * Source: local Careeroo MCP (get_overview + list_records), Dec 2026.
+ * Source: local Careeroo MCP (list_records + get_record), Dec 2026.
  */
 
 export type Period = { start: string; end?: string | null };
@@ -21,6 +21,7 @@ export type ProjectItem = {
   category?: string;
   organization?: string;
   project_type: 'professional' | 'personal' | 'academic';
+  status?: 'On hold' | 'In development';
   period: Period;
   description: string;
 };
@@ -92,10 +93,18 @@ export const work: WorkItem[] = [
   {
     id: 'exp-ica',
     title: 'PHP/SQL Developer',
-    organization: 'Institut Clément Ader (CNRS)',
+    organization: 'Institut Clément Ader (ICA) CNRS UMR 5312',
     location: 'Toulouse, France',
     period: { start: '2020-05', end: '2020-07' },
     description: 'Automated access requests for the institute’s restricted research area (ZRR).',
+  },
+  {
+    id: 'exp-cril',
+    title: 'English Tutor',
+    organization: 'CRIL',
+    location: 'Toulouse, Occitanie, France',
+    period: { start: '2019-02', end: '2020-04' },
+    description: 'Taught English to students in higher education.',
   },
 ];
 
@@ -107,7 +116,7 @@ export const projects: ProjectItem[] = [
     organization: 'Dynamo Solutions',
     project_type: 'professional',
     period: { start: '2026-07' },
-    description: 'Accounting workspace: mail, calendar, Pennylane, HubSpot and an AI assistant.',
+    description: 'An accounting workspace that brings together mail, calendars, client records, Pennylane, HubSpot and an AI assistant.',
   },
   {
     id: 'project-vito',
@@ -116,7 +125,7 @@ export const projects: ProjectItem[] = [
     organization: 'Dynamo Solutions',
     project_type: 'professional',
     period: { start: '2025-06' },
-    description: 'Social app for chess and backgammon — opponents, venues, Elo, chat and match recaps.',
+    description: 'Chess and backgammon players can find opponents and venues, record scores with board photos, follow Elo ratings, chat and share match recaps.',
   },
   {
     id: 'project-zilu',
@@ -125,7 +134,7 @@ export const projects: ProjectItem[] = [
     organization: 'Dynamo Solutions',
     project_type: 'professional',
     period: { start: '2025-11', end: '2026-01' },
-    description: 'Accountability app with live photo challenges, AI verification, leagues and stakes.',
+    description: 'An accountability app with live photo challenges, AI verification, leagues, leaderboards, stakes and forfeits.',
   },
   {
     id: 'project-beeven',
@@ -143,7 +152,7 @@ export const projects: ProjectItem[] = [
     organization: 'Dynamo Solutions',
     project_type: 'professional',
     period: { start: '2025-07', end: '2025-09' },
-    description: 'AI wellbeing companion with conversations, habits and configurable assistant profiles.',
+    description: 'Contributed to an AI wellbeing companion with conversations, daily reminders, habit tracking and configurable assistant profiles.',
   },
   {
     id: 'project-contour',
@@ -161,7 +170,15 @@ export const projects: ProjectItem[] = [
     organization: 'Capgemini',
     project_type: 'professional',
     period: { start: '2020-10', end: '2023-10' },
-    description: 'Mission Uplink Control Facility — ground software for Galileo navigation data.',
+    description: 'Contributed to the Mission Uplink Control Facility, ground software for monitoring and scheduling the distribution of Galileo navigation data.',
+  },
+  {
+    id: 'project-careeroo',
+    title: 'Careeroo',
+    category: 'Career management',
+    project_type: 'personal',
+    period: { start: '2026-12-16', end: null },
+    description: 'A local career archive for building CVs. Linked YAML records connect roles, projects, skills and achievements to their sources.',
   },
   {
     id: 'project-revontulet',
@@ -173,18 +190,61 @@ export const projects: ProjectItem[] = [
   },
   {
     id: 'project-troubat',
-    title: 'Troubat climbing topo',
-    category: 'In development',
+    title: 'Troubat interactive 3D climbing topo',
+    status: 'In development',
     project_type: 'personal',
-    period: { start: '2026-11', end: null },
-    description: 'Interactive 3D climbing topo for Troubat, from drone capture to Three.js.',
+    period: { start: '2026-11-10', end: null },
+    description: 'Developing an interactive guide to climbing routes in Troubat, in the Pyrenees. The plan is to reconstruct the cliffs from drone photos in RealityScan and display a simplified 3D model in Three.js.',
+  },
+  {
+    id: 'project-portfolio',
+    title: 'Dynamo Solutions portfolio',
+    category: 'Portfolio website',
+    organization: 'Dynamo Solutions',
+    project_type: 'personal',
+    period: { start: '2026-04', end: '2026-09' },
+    description: 'Built a bilingual website in React and TypeScript to present Dynamo Solutions.',
+  },
+  {
+    id: 'project-chartly',
+    title: 'Chartly',
+    category: 'Data visualization',
+    status: 'On hold',
+    project_type: 'personal',
+    period: { start: '2025-05', end: null },
+    description: 'A visual editor for Chart.js. Edit datasets, axes and styling alongside a live chart preview without writing JavaScript.',
+  },
+  {
+    id: 'project-rasputin-tribute',
+    title: 'Breaking Bad – RASPUTIN fan edit',
+    category: 'Video editing',
+    project_type: 'personal',
+    period: { start: '2023-03', end: '2023-07-31' },
+    description: 'Edited a Breaking Bad tribute in DaVinci Resolve and published it on the Dynamo YouTube channel on 31 July 2023.',
+  },
+  {
+    id: 'project-typ',
+    title: 'Typ',
+    category: 'Typing practice',
+    organization: 'University of Helsinki',
+    project_type: 'academic',
+    period: { start: '2023-01', end: '2023-04' },
+    description: 'Built a timed typing practice app as a solo university project. It gives immediate feedback on each character and analyzes performance after every session.',
+  },
+  {
+    id: 'project-uhc',
+    title: 'UHC Run Revamped',
+    category: 'Team Hedy',
+    project_type: 'personal',
+    period: { start: '2021-02', end: '2021-04' },
+    description: 'Co-developed a Java multiplayer plugin for Spigot 1.8.8 with Hedip. It handles match settings, team selection, spectator mode and the flow of each match.',
   },
 ];
 
 export const learning: LearningItem[] = [
   {
     id: 'edu-enseeiht',
-    title: 'Diplôme d’ingénieur — Systèmes Logiciels et Réseaux',
+    title: 'Diplôme d’ingénieur en Systèmes Logiciels et Réseaux',
     organization: 'ENSEEIHT — Toulouse INP',
     category: 'Engineering degree',
     period: { start: '2020-09', end: '2023-09' },
@@ -196,7 +256,7 @@ export const learning: LearningItem[] = [
     organization: 'University of Helsinki',
     category: 'Exchange semester',
     period: { start: '2022-09', end: '2023-02' },
-    description: 'Master’s-level CS including cybersecurity. Exchange, not an additional degree.',
+    description: 'Studied computer science and cybersecurity at master’s level during an Erasmus semester.',
   },
   {
     id: 'edu-iut',
@@ -205,6 +265,14 @@ export const learning: LearningItem[] = [
     category: 'University diploma',
     period: { start: '2018-09', end: '2020-06' },
     description: 'University technology diploma in computer science.',
+  },
+  {
+    id: 'edu-bellevue',
+    title: 'CPGE MPSI',
+    organization: 'Lycée de Bellevue',
+    category: 'Preparatory studies',
+    period: { start: '2017-09', end: '2018-06' },
+    description: 'Preparatory programme in mathematics, physics and engineering sciences.',
   },
 ];
 
@@ -237,7 +305,7 @@ export function formatPeriod(period: Period): string {
   return `${start} — ${formatMonth(period.end)}`;
 }
 
-function formatMonth(value: string): string {
+export function formatMonth(value: string): string {
   if (/^\d{4}$/.test(value)) return value;
   const [y, m] = value.split('-');
   if (!m) return y;
