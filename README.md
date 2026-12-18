@@ -30,6 +30,43 @@ In development, `landscape` and `ambience` are on `window` for poking at
 things from the console, e.g. `landscape.aurora.heading = 0.3` or
 `ambience.wolves()`.
 
+## Portfolio navigation
+
+Choose **Unlock** to play a simulated password animation and enter the desktop.
+No password is required. The dock switches sections. Use the lock beside the
+sound toggle to return to the landscape, then unlock to resume your workspace.
+Append a fragment from the table to the site URL to open a section directly.
+
+| Dock section | URL fragment | Terminal command | Contents |
+| --- | --- | --- | --- |
+| Desktop | `#desktop` | `desktop` | Profile terminal and selected widgets |
+| Editor | `#editor` | `editor` | Experience and project files |
+| Projects | `#projects` | `projects` | All animated previews and project details |
+| Experience | `#work` | `work` | Employment and education |
+| Tech stack | `#stack` | `stack` | Tools, frameworks and spoken languages |
+| About & contact | `#contact` | `contact` | Bio, interests, email, GitHub and LinkedIn |
+
+Open a project and use the left and right arrow keys to browse. Escape
+closes a dialog, restores the expanded terminal or returns to the desktop.
+Type `help` in the terminal for commands or `settings` to choose widgets,
+column order, accent color and motion. The browser remembers those preferences.
+
+The side dock switches between the overview and the editor. Use **Alt+Down**
+for the editor and **Alt+Up** for the overview. Open a file from the tree,
+an employer name or a project’s **Open in editor** link. Press **/** to
+search and **Enter** to open the first match. Copy the address to link to a
+specific file, for example `#editor/projects/galileo.md`.
+
+**Edit** and **Preview** work on temporary drafts in the current tab.
+Reloading discards them. To change the site, edit the Markdown bodies in
+[src/profile/notes](src/profile/notes). Filenames match the record ID after
+the first hyphen. The editor adds titles, dates and related links at runtime.
+It uses the profile summary for any new record without a Markdown file.
+
+Edit [profile data](src/profile/data.ts) to change the content. The first
+three projects appear on the desktop. Each project's ID selects its
+[animated illustration](src/profile/artwork.ts).
+
 ### Framing the camera and placing the props
 
 Two dev-only editors, each saving only its own file:
