@@ -547,11 +547,11 @@ export function mountProfileDesktop(root: HTMLElement) {
     if (!command) return;
     const page = pages.find(id => id === command);
     if (page) location.hash = page;
-    else if (command === 'editor' || command === 'nvim' || command === 'zed') location.hash = 'editor';
+    else if (command === 'details' || command === 'nvim' || command === 'zed') location.hash = 'editor';
     else if (command === 'settings') prefs.showModal();
     else if (command === 'clear' || command === 'neofetch') output.textContent = '';
     else if (command === 'whoami' || command === 'cat about.txt') output.textContent = profile.summary;
-    else output.textContent = `${command === 'help' ? '' : 'Unknown command. Try '}whoami · editor · projects · work · stack · contact · settings · clear`;
+    else output.textContent = `${command === 'help' ? '' : 'Unknown command. Try '}whoami · details · ${pages.join(' · ')} · settings · clear`;
   });
 
   document.addEventListener('keydown', event => {

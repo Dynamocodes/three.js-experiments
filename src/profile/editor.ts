@@ -4,15 +4,16 @@ import '../styles/editor.css';
 
 // Only curated portfolio copy ships with the site. Dates and roles come from data.ts.
 const notes = import.meta.glob<string>('./notes/*/*.md', { query: '?raw', import: 'default', eager: true });
-const folders = ['experiences', 'projects'] as const;
 const files = [
   ...work.map(job => ({
     id: job.id, title: job.organization,
+    folder: 'experiences',
     context: [job.title, job.location, formatPeriod(job.period)],
     description: job.description,
   })),
   ...projects.map(project => ({
     id: project.id, title: project.title,
+    folder: project.project_type === 'professional' ? 'professional' : 'personal',
     context: [
       project.organization ?? 'Personal project',
       project.status,
@@ -21,12 +22,13 @@ const files = [
     description: project.description,
   })),
 ].map(item => {
-  const folder = item.id.startsWith('exp-') ? folders[0] : folders[1];
+  // The tree groups projects virtually so published links and note paths stay stable.
+  const folder = item.folder === 'experiences' ? 'experiences' : 'projects';
   const name = item.id.slice(item.id.indexOf('-') + 1) + '.md';
   const path = `${folder}/${name}`;
   const body = notes[`./notes/${path}`]?.trim() ?? item.description;
   const text = `# ${item.title}\n> ${item.context.filter(Boolean).join(' · ')}\n\n${body}`;
-  return { ...item, name, folder, path, text, href: `#editor/${path}` };
+  return { ...item, name, text, href: `#editor/${path}` };
 });
 
 type FileEntry = typeof files[number];
@@ -69,6 +71,18 @@ function preview(file: FileEntry, source: string) {
   return rows.map((row, i) => `<div class="note-line"><span aria-hidden="true">${i + 1}</span>${row}</div>`).join('');
 }
 
+function folderSummary(name: string, count: number) {
+  return `<summary>${icon('right', 14)}${icon('projects', 17)}${name}<small>${count}</small></summary>`;
+}
+
+function fileGroup(folder: string) {
+  const group = files.filter(file => file.folder === folder);
+  return `<details open>
+    ${folderSummary(folder, group.length)}
+    ${group.map(file => `<a href="${file.href}" title="${file.title}">${icon('markdown', 16)}${file.name}</a>`).join('')}
+  </details>`;
+}
+
 function markup() {
   return `<div class="editor-frame">
     <header class="editor-bar">
@@ -87,13 +101,12 @@ function markup() {
           <kbd>/</kbd>
         </label>
         <div class="tree-list">
-          ${folders.map(folder => {
-            const group = files.filter(file => file.folder === folder);
-            return `<details open>
-              <summary>${icon('right', 14)}${icon('projects', 17)}${folder}<small>${group.length}</small></summary>
-              ${group.map(file => `<a href="${file.href}" title="${file.title}">${icon('markdown', 16)}${file.name}</a>`).join('')}
-            </details>`;
-          }).join('')}
+          ${fileGroup('experiences')}
+          <details open>
+            ${folderSummary('projects', projects.length)}
+            ${fileGroup('professional')}
+            ${fileGroup('personal')}
+          </details>
           <p class="no-files" role="status" hidden>No matching files</p>
         </div>
       </aside>
@@ -136,11 +149,13 @@ export function mountEditor(root: HTMLElement, signal: AbortSignal) {
 
   function filter() {
     const query = search.value.toLowerCase().trim();
+    for (const link of tree.querySelectorAll('a')) {
+      link.hidden = !`${link.title} ${link.textContent}`.toLowerCase().includes(query);
+    }
     tree.querySelectorAll('details').forEach(group => {
-      for (const link of group.querySelectorAll('a')) {
-        link.hidden = !`${link.title} ${link.textContent}`.toLowerCase().includes(query);
-      }
-      group.hidden = !group.querySelector('a:not([hidden])');
+      const count = group.querySelectorAll('a:not([hidden])').length;
+      group.querySelector('small')!.textContent = String(count);
+      group.hidden = !count;
       if (query && !group.hidden) group.open = true;
     });
     get('.no-files').hidden = !!tree.querySelector('details:not([hidden])');
@@ -201,7 +216,9 @@ export function mountEditor(root: HTMLElement, signal: AbortSignal) {
       if (!editing) positions.set(active, article.scrollTop);
       active = file;
       if (!opened.includes(file)) opened.push(file);
-      get('.editor-path').innerHTML = `<span>~/portfolio ${icon('right', 13)} ${file.folder} ${icon('right', 13)}</span>${file.name}`;
+      const arrow = icon('right', 13);
+      const folder = file.folder === 'experiences' ? file.folder : `projects ${arrow} ${file.folder}`;
+      get('.editor-path').innerHTML = `<span>~/portfolio ${arrow} ${folder} ${arrow}</span>${file.name}`;
       display(false);
     }
     search.value = '';
@@ -209,7 +226,9 @@ export function mountEditor(root: HTMLElement, signal: AbortSignal) {
     tree.querySelector('[aria-current]')?.removeAttribute('aria-current');
     const link = get(`.tree a[href="${active.href}"]`);
     link.setAttribute('aria-current', 'page');
-    link.closest('details')!.open = true;
+    for (const folder of tree.querySelectorAll('details')) {
+      if (folder.contains(link)) folder.open = true;
+    }
     if (narrow.matches) setTree(false);
     if (!tree.hidden) {
       const list = get('.tree-list');

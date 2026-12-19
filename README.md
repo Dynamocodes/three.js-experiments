@@ -40,7 +40,7 @@ Append a fragment from the table to the site URL to open a section directly.
 | Dock section | URL fragment | Terminal command | Contents |
 | --- | --- | --- | --- |
 | Desktop | `#desktop` | `desktop` | Profile terminal and selected widgets |
-| Editor | `#editor` | `editor` | Experience and project files |
+| Editor | `#editor` | `details` | Experience and project files |
 | Projects | `#projects` | `projects` | All animated previews and project details |
 | Experience | `#work` | `work` | Employment and education |
 | Tech stack | `#stack` | `stack` | Tools, frameworks and spoken languages |
@@ -55,7 +55,9 @@ Scroll down from Overview to open Editor, or up from Editor to return to
 Overview. In a long page, file or file tree, reach the edge first and then
 scroll again. You can also use the side dock or **Alt+Down** and **Alt+Up**.
 
-Open a file from the tree, an employer name or a project’s **Open in editor** link. Press **/** to
+The editor opens both professional and personal project folders by default. Academic
+projects appear under personal. Open a file from the tree, an employer name
+or a project’s **Open in editor** link. Press **/** to
 search and **Enter** to open the first match. Copy the address to link to a
 specific file, for example `#editor/projects/galileo.md`.
 

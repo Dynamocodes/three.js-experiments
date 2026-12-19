@@ -154,7 +154,8 @@
   position: relative;
   padding: 0 8px 15px;
 }
-.tree details + details { margin-top: 6px; }
+.tree-list > details + details { margin-top: 6px; }
+.tree details details { margin-left: 14px; border-left: var(--rule); padding-left: 4px; }
 .tree summary {
   cursor: pointer;
   user-select: none;
@@ -165,9 +166,10 @@
 }
 .tree summary::-webkit-details-marker { display: none; }
 .tree summary svg:first-child { transition: transform .2s; }
-.tree details[open] summary svg:first-child { transform: rotate(90deg); }
+.tree details[open] > summary svg:first-child { transform: rotate(90deg); }
 .tree summary svg:nth-child(2) { color: #b2baff; }
-.tree details:nth-child(2) summary svg:nth-child(2) { color: #ffce90; }
+.tree-list > details:nth-child(2) summary svg:nth-child(2) { color: #ffce90; }
+.tree details details:last-child summary svg:nth-child(2) { color: var(--accent); }
 .tree small { color: var(--sub); margin-left: auto; padding-right: 5px; }
 .tree-list a {
   position: relative;
