@@ -574,6 +574,7 @@ body:has(> .dev-settings) .waybar { margin-right: 92px; }
 .hero[inert], .desktop[inert] { opacity: 0; pointer-events: none; }
 .page:has(.desktop.is-live) .scene-scrim { opacity: 0; }
 .page:has(.desktop.is-live) .scene-veil { opacity: 1; }
+html:has(.desktop.is-live) { overscroll-behavior-y: contain; }
 body:has(.desktop.is-live) > .sound-toggle { display: none; }
 
 .desktop {

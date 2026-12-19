@@ -51,9 +51,11 @@ closes a dialog, restores the expanded terminal or returns to the desktop.
 Type `help` in the terminal for commands or `settings` to choose widgets,
 column order, accent color and motion. The browser remembers those preferences.
 
-The side dock switches between the overview and the editor. Use **Alt+Down**
-for the editor and **Alt+Up** for the overview. Open a file from the tree,
-an employer name or a project’s **Open in editor** link. Press **/** to
+Scroll down from Overview to open Editor, or up from Editor to return to
+Overview. In a long page, file or file tree, reach the edge first and then
+scroll again. You can also use the side dock or **Alt+Down** and **Alt+Up**.
+
+Open a file from the tree, an employer name or a project’s **Open in editor** link. Press **/** to
 search and **Enter** to open the first match. Copy the address to link to a
 specific file, for example `#editor/projects/galileo.md`.
 

@@ -292,6 +292,60 @@ const timeZone = 'Europe/Paris';
 const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' });
 const dateFormat = new Intl.DateTimeFormat('en-GB', { timeZone, weekday: 'long', month: 'long', day: 'numeric' });
 
+function bindWorkspaceScroll(desktop: HTMLElement, signal: AbortSignal) {
+  // Decide at the start of a gesture. A scroll that reaches an edge stays in that pane.
+  function destination(target: EventTarget | null) {
+    if (!(target instanceof Element) || desktop.inert || desktop.querySelector('dialog[open]')) return;
+    const reading = desktop.classList.contains('in-editor');
+    const pane = target.closest('.viewport, .tree-list, .note-preview, .note-source');
+    if (pane && (reading ? pane.scrollTop > 1 : pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1)) return;
+    return reading ? 'desktop' : 'editor';
+  }
+
+  let lastWheel = -Infinity;
+  let distance = 0;
+  let switched = false;
+  let route: ReturnType<typeof destination>;
+  desktop.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+    const { deltaMode, deltaX, deltaY, timeStamp } = event;
+    if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
+
+    if (timeStamp - lastWheel > 160 || distance * deltaY < 0) {
+      distance = 0;
+      switched = false;
+      route = destination(event.target);
+    }
+    lastWheel = timeStamp;
+    const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+      : deltaMode === WheelEvent.DOM_DELTA_PAGE ? desktop.clientHeight : 1;
+    distance += deltaY * unit;
+    if (!route || (route === 'editor') !== (deltaY > 0)) return;
+    // Keep trailing trackpad events from scrolling the newly opened file.
+    if (event.cancelable) event.preventDefault();
+    if (!switched && Math.abs(distance) >= 36) {
+      switched = true;
+      location.hash = route;
+    }
+  }, { passive: false, signal });
+
+  let swipe: { x: number; y: number; route: string } | undefined;
+  desktop.addEventListener('touchstart', event => {
+    const route = event.touches.length === 1 && destination(event.target);
+    const finger = event.touches[0];
+    swipe = route ? { x: finger.clientX, y: finger.clientY, route } : undefined;
+  }, { passive: true, signal });
+  desktop.addEventListener('touchend', event => {
+    if (!swipe) return;
+    const { x, y, route } = swipe;
+    swipe = undefined;
+    const finger = event.changedTouches[0];
+    const dy = y - finger.clientY;
+    if (Math.abs(dy) < 56 || Math.abs(dy) <= Math.abs(x - finger.clientX)) return;
+    if ((route === 'editor') === (dy > 0)) location.hash = route;
+  }, { passive: true, signal });
+}
+
 export function mountProfileDesktop(root: HTMLElement) {
   root.innerHTML = buildDesktopMarkup();
   const find = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -312,6 +366,7 @@ export function mountProfileDesktop(root: HTMLElement) {
   const editorSpace = find('.editor-space');
   const editor = mountEditor(editorSpace, signal);
   const switcher = find('.workspace-dock');
+  bindWorkspaceScroll(desktop, signal);
   let config = preferences();
   let active: Section;
   let resumeHash = '#desktop';
