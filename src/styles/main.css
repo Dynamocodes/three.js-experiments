@@ -477,6 +477,33 @@ body:has(> .dev-settings) .waybar { margin-right: 92px; }
   text-shadow: 0 2px 20px #021026aa;
 }
 
+.hero__avatar, .waybar .brand {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #13213f url('../profile/avatar.webp') center / cover;
+}
+.hero__avatar {
+  position: absolute;
+  inset: auto 0 calc(100% + clamp(10px, 2vh, 22px));
+  margin: auto;
+  width: clamp(58px, min(25vw, 15vh), 128px);
+  border: 2px solid #afffda;
+  box-shadow: 0 0 0 5px #07152659, 0 8px 36px #07152699;
+  opacity: 0;
+  pointer-events: none;
+}
+.hero:has(.unlock[aria-busy]) .hero__avatar {
+  animation: reveal-avatar .36s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes reveal-avatar {
+  from { opacity: 0; transform: translateY(10px) scale(.8); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-height: 440px) {
+  .hero:has(.unlock[aria-busy]) :is(.hero__name, .hero__role) { visibility: hidden; }
+  .hero__avatar { bottom: 0; }
+}
+
 .hero__name {
   margin: 0;
   font-weight: 600;
@@ -604,7 +631,7 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
   background: var(--surface);
   box-shadow: inset 0 1px 0 #ffffff06, 0 12px 36px #0002;
 }
-.waybar, .dock, .dock a, .waybar div, .weather, [data-audio], .wave,
+.waybar, .dock, .dock a, .waybar div, [data-audio], .wave,
 .widget-title, .widget-title a, .marks, .language, .links a,
 .desktop dialog header, .detail footer, .preferences label, .colors {
   display: flex;
@@ -617,12 +644,12 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
   position: relative;
   margin: 0 16px;
   height: 44px;
-  padding: 0 8px 0 16px;
+  padding: 0 8px 0 6px;
   font: 500 13px var(--mono);
   background: rgba(10, 15, 30, .86);
 }
 .waybar > div { gap: 13px; }
-.brand { color: var(--accent) !important; }
+.waybar .brand { width: 32px; flex-shrink: 0; border: 1px solid var(--accent); }
 .brand:hover { transform: translateY(-2px); }
 .host { position: absolute; left: 50%; transform: translateX(-50%); color: #c3cee9; }
 .spaces { padding: 0 9px; height: 29px; background: #ffffff0d; border-radius: 20px; }
@@ -637,8 +664,6 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 }
 .spaces a:hover::before { background: white; }
 .spaces a[aria-current]::before { width: 23px; background: var(--accent); }
-.weather { gap: 7px; color: #c7d7f0; border-right: 1px solid var(--line); padding-right: 16px; }
-.weather svg { color: var(--ice); }
 [data-audio] { gap: 10px; height: 36px; }
 [data-audio] .waves, [data-audio][aria-pressed=true] .mute { display: none; }
 [data-audio][aria-pressed=true] .waves { display: block; }
@@ -981,9 +1006,9 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 }
 @media (max-width: 670px) {
   .desktop { padding-top: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-  .desktop .space-name, .weather { display: none; }
+  .desktop .space-name { display: none; }
   .waybar > div { gap: 8px; }
-  .waybar { padding: 0 5px 0 12px; height: 42px; }
+  .waybar { padding: 0 5px; height: 42px; }
   .dock { gap: 3px; padding: 5px; }
   .dock a, .dock .icon-btn { justify-content: center; padding: 0; width: min(13.5vw, 48px); height: 44px; }
   .dock a span { display: none; }

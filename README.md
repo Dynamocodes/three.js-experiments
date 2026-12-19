@@ -32,7 +32,7 @@ things from the console, e.g. `landscape.aurora.heading = 0.3` or
 
 ## Portfolio navigation
 
-Choose **Unlock** to play a simulated password animation and enter the desktop.
+Choose **Unlock** to reveal the avatar and simulated password, then enter the desktop.
 No password is required. The dock switches sections. Use the lock beside the
 sound toggle to return to the landscape, then unlock to resume your workspace.
 Append a fragment from the table to the site URL to open a section directly.

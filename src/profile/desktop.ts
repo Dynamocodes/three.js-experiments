@@ -219,6 +219,7 @@ function buildDesktopMarkup() {
         </p>
       </div>
       <div class="hero__copy">
+        <span class="hero__avatar" aria-hidden="true"></span>
         <h1 class="hero__name">${profile.name}</h1>
         <p class="hero__role">${profile.role}</p>
       </div>
@@ -232,13 +233,12 @@ function buildDesktopMarkup() {
     <section class="desktop" id="desktop" aria-label="Profile desktop" inert>
       <header class="waybar">
         <div>
-          <a class="brand" href="#top" title="Back to Lapland" aria-label="Back to Lapland">${icon('mountain',24)}</a>
+          <a class="brand" href="#top" title="Back to Lapland" aria-label="Back to Lapland"></a>
           <div class="spaces">${pages.map(id => `<a href="#${id}" title="${sections[id]}" aria-label="${sections[id]}"></a>`).join('')}</div>
           <span class="space-name"></span>
         </div>
         <span class="host">${profile.host}</span>
         <div>
-          <span class="weather">${icon('snow',16)} Lapland <span><span data-temp>—</span>°C</span></span>
           <button data-audio aria-label="Toggle ambient sound">
             <span class="wave">${[6,11,16,10,7,13,9,5].map(h => `<i style="height:${h}px"></i>`).join('')}</span>
             <span class="speaker"></span>
