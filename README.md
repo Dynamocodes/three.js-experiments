@@ -42,7 +42,8 @@ Append a fragment from the table to the site URL to open a section directly.
 | Desktop | `#desktop` | `desktop` | Profile terminal and selected widgets |
 | Editor | `#editor` | `details` | Experience and project files |
 | Projects | `#projects` | `projects` | All animated previews and project details |
-| Experience | `#work` | `work` | Employment and education |
+| Experience | `#work` | `work` | Employment history |
+| Education | `#education` | `education` | Schools and qualifications |
 | Tech stack | `#stack` | `stack` | Tools, frameworks and spoken languages |
 | About & contact | `#contact` | `contact` | Bio, interests, email, GitHub and LinkedIn |
 

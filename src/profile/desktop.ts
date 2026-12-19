@@ -18,6 +18,7 @@ const sections = {
   desktop: 'Desktop',
   projects: 'Projects',
   work: 'Experience',
+  education: 'Education',
   stack: 'Tech stack',
   contact: 'About & contact',
 };
@@ -54,9 +55,10 @@ function button(name: Icon, label: string, action: string) {
 }
 
 function heading(name: Icon, title: string, href?: Section) {
-  const count = name === 'projects' ? projects.length : name === 'work' ? work.length : name === 'school' ? learning.length : null;
+  const count = name === 'projects' ? projects.length : name === 'work' ? work.length : name === 'education' ? learning.length : null;
+  const details = href === 'education';
   return `<header class="widget-title"><h2>${icon(name)}${title}</h2>
-    ${href ? `<a href="#${href}" aria-label="View all ${sections[href].toLowerCase()}">View all${count ? ' ' + count : ''} ${icon('right', 15)}</a>`
+    ${href ? `<a href="#${href}" aria-label="${details ? 'Education details' : 'View all ' + sections[href].toLowerCase()}">${details ? 'Details' : 'View all' + (count ? ' ' + count : '')} ${icon('right', 15)}</a>`
       : count ? `<span class="entry-count">${count}</span>` : ''}</header>`;
 }
 
@@ -169,8 +171,8 @@ function content(section: Section) {
   switch (section) {
     case 'desktop': return overview();
     case 'projects': return `<section class="widget library">${heading('projects', 'Projects')}${gallery()}</section>`;
-    case 'work': return `<section class="widget">${heading('work', 'Experience')}${jobs()}</section>
-      <section class="widget">${heading('school', 'Education')}${learning.map(item =>
+    case 'work': return `<section class="widget">${heading('work', 'Experience')}${jobs()}</section>`;
+    case 'education': return `<section class="widget education-history">${heading('education', 'Education')}${learning.map(item =>
         `<div class="entry"><time>${formatPeriod(item.period)}</time><h3>${item.organization}</h3>
         <p>${item.title}</p><p>${item.description}</p></div>`).join('')}</section>`;
     case 'stack': return `<section class="widget">${heading('stack', 'Tech stack')}
@@ -438,7 +440,9 @@ export function mountProfileDesktop(root: HTMLElement) {
 
   function navigate(initial = false) {
     const hash = location.hash.slice(1);
-    const section = pages.find(id => id === hash);
+    // Keep bookmarks from when education was part of the work page.
+    const section = hash === 'work/education' ? 'education' : pages.find(id => id === hash);
+    if (hash === 'work/education') history.replaceState(null, '', '#education');
     const reading = isEditor(hash);
     const live = !!section || reading;
     const wasLocked = desktop.inert;
@@ -547,6 +551,7 @@ export function mountProfileDesktop(root: HTMLElement) {
     if (!command) return;
     const page = pages.find(id => id === command);
     if (page) location.hash = page;
+    else if (command === 'eduction') location.hash = 'education';
     else if (command === 'details' || command === 'nvim' || command === 'zed') location.hash = 'editor';
     else if (command === 'settings') prefs.showModal();
     else if (command === 'clear' || command === 'neofetch') output.textContent = '';

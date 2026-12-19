@@ -9,11 +9,12 @@
   position: absolute;
   inset: 0;
   display: grid;
-  padding-inline: var(--rail);
   grid-template-columns: minmax(0,1fr);
   transition: transform .53s cubic-bezier(.22,.78,.18,1), opacity .36s;
 }
 .overview-space { grid-template-rows: minmax(0,1fr) auto; }
+/* Reserve space for the side rail only around content, leaving the dock centered. */
+.overview-space .viewport, .editor-space { margin-inline: var(--rail); }
 .overview-space .viewport { padding-inline: 0; }
 .editor-space {
   grid-template-rows: minmax(0,1fr);
@@ -286,7 +287,7 @@
 .file-position { min-width: 4ch; justify-content: end; }
 
 @media (max-width: 1150px) {
-  .overview-space, .editor-space { padding-right: 16px; }
+  .overview-space .viewport, .editor-space { margin-right: 16px; }
   .note-line { grid-template-columns: 2.8em minmax(0, 1fr); gap: 1em; padding-right: 1em; }
 }
 @media (max-width: 980px) {
@@ -314,13 +315,12 @@
 }
 @media (max-width: 670px) {
   .desktop:has(.workspaces) { --rail: 49px; }
-  .overview-space, .editor-space { padding-right: 8px; }
+  .overview-space .viewport, .editor-space { margin-right: 8px; }
   .workspace-dock { left: 3px; padding: 2px; gap: 3px; }
   .workspace-dock a { width: 36px; }
   .workspace-dock::before { inset: 2px 2px auto; height: calc((100% - 7px) / 2); }
   .in-editor .workspace-dock::before { transform: translateY(calc(100% + 3px)); }
-  .overview-space .dock { transform: translateX(-20px); }
-  .overview-space .dock a, .overview-space .dock .icon-btn { width: min(12.5vw, 46px); }
+  .overview-space .dock a, .overview-space .dock .icon-btn { width: min(11.5vw, 46px); }
   .editor-status span:nth-child(2) { display: none; }
   .overview-space .featured h2 { font-size: 15px; gap: 5px; }
   .overview-space .widget-title a { white-space: nowrap; }
@@ -329,7 +329,6 @@
 }
 @media (max-width: 370px) {
   .overview-space .featured h2 svg, .overview-space .shortcuts svg { display: none; }
-  .overview-space .dock { transform: translateX(-13px); }
   .overview-space .spoken { grid-template-columns: 1fr; }
   .overview-space .links a { gap: 4px; }
   .overview-space .fetch dl { grid-template-columns: auto minmax(0,1fr); }
