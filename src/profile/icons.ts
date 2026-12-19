@@ -1,4 +1,5 @@
 const paths = {
+  print: 'M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 11h.5',
   lock: 'M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm1 0V7a5 5 0 0 1 10 0v3m-5 4v3',
   editor: 'M6 2h8l5 5v15H5V2zm8 0v6h5m-9 4-2 3 2 3m4-6 2 3-2 3',
   panel: 'M3 4h18v16H3zM9 4v16',

@@ -13,6 +13,7 @@ import { icon, techMarks, type Icon } from './icons';
 import { thumbnail } from './artwork';
 import { toulouseClock } from './toulouse';
 import { fileLink, isEditor, mountEditor } from './editor';
+import { resumeTemplate } from './resume';
 
 const sections = {
   desktop: 'Desktop',
@@ -28,6 +29,7 @@ const accents = { Mint: '#80f1c1', Sky: '#88ccff', Lilac: '#c4adff', Rose: '#ffa
 const widgetNames = {
   clock: 'Local time',
   links: 'Contact links',
+  resume: 'Print my resume',
   languages: 'Spoken languages',
   interests: 'Interests',
   projects: 'Featured projects',
@@ -155,6 +157,9 @@ function overview() {
           ${heading('contact', 'Contact')}
           <div>${contactLinks}</div>
         </section>
+        <button type="button" class="widget resume-tile" data-widget="resume" aria-haspopup="dialog">
+          ${icon('print')}${widgetNames.resume}${icon('right', 17)}
+        </button>
       </div>
       <section class="widget spoken" data-widget="languages">
         ${heading('terminal', 'Spoken languages')}
@@ -288,6 +293,14 @@ function buildDesktopMarkup() {
       </nav>
       ${settings()}
       <dialog class="widget detail" aria-label="Project details"></dialog>
+      <dialog class="widget resume-preview" aria-label="Resume preview">
+        <header>
+          <h2>CV template</h2>
+          <button type="button" data-print>${icon('print', 17)}Print / Save as PDF</button>
+          ${button('close', 'Close resume preview', 'data-close')}
+        </header>
+        <iframe title="A4 resume"></iframe>
+      </dialog>
     </section>
   `;
 }
@@ -382,6 +395,8 @@ export function mountProfileDesktop(root: HTMLElement) {
   const viewport = find('.viewport');
   const prefs = find<HTMLDialogElement>('.preferences');
   const detail = find<HTMLDialogElement>('.detail');
+  const resume = find<HTMLDialogElement>('.resume-preview');
+  const sheet = find<HTMLIFrameElement>('.resume-preview iframe');
   const audio = find('[data-audio]');
   const sound = document.querySelector<HTMLButtonElement>('#sound-toggle')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -487,6 +502,7 @@ export function mountProfileDesktop(root: HTMLElement) {
     window.clearTimeout(unlockTimer);
     unlockTimer = undefined;
     if (detail.open) detail.close();
+    if (resume.open) resume.close();
     if (prefs.open) prefs.close();
     desktop.inert = !live;
     hero.inert = live;
@@ -554,6 +570,12 @@ export function mountProfileDesktop(root: HTMLElement) {
     if (!btn) return;
     const data = btn.dataset;
     if ('settings' in data) prefs.showModal();
+    if (data.widget === 'resume') {
+      // Isolate the printable document from the fixed desktop and WebGL canvas.
+      sheet.srcdoc = resumeTemplate();
+      resume.showModal();
+    }
+    if ('print' in data) sheet.contentWindow?.print();
     if ('close' in data) btn.closest('dialog')?.close();
     if ('audio' in data) sound.click();
     if ('lock' in data) location.hash = 'top';
@@ -599,6 +621,13 @@ export function mountProfileDesktop(root: HTMLElement) {
   });
 
   document.addEventListener('keydown', event => {
+    if (resume.open) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p') {
+        event.preventDefault();
+        sheet.contentWindow?.print();
+      }
+      return;
+    }
     if (prefs.open) return;
     if (detail.open) {
       if (event.key === 'ArrowLeft') showProject(currentProject - 1);

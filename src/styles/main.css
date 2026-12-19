@@ -1004,6 +1004,56 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 .shortcuts a svg { width: 17px; }
 .shortcuts a:hover, .shortcuts a svg:first-child { color: var(--accent); }
 .shortcuts a svg:last-child { display: none; }
+.shortcuts:has(+ .resume-tile:not([hidden])) {
+  padding-block: calc(var(--pad) * .6);
+  .widget-title { margin-bottom: 8px; }
+  a { min-height: 55px; gap: 3px; }
+}
+.resume-tile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 54px;
+  padding-block: 10px;
+  font-weight: 600;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent), var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.resume-tile svg { color: var(--accent); }
+.resume-tile svg:last-child { margin-left: auto; transition: transform .25s var(--ease); }
+.resume-tile:hover { color: var(--accent); }
+.resume-tile:hover svg:last-child { transform: translateX(3px); }
+.desktop .resume-preview {
+  width: min(94vw, 210mm);
+  padding: 0;
+  overflow: hidden;
+}
+.desktop .resume-preview header { padding: 12px 16px; gap: 10px; margin: 0; }
+.resume-preview [data-print] {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #081726;
+  border-radius: 20px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.resume-preview [data-print]:hover { background: white; }
+.resume-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(297mm, 90dvh - 70px);
+  border: none;
+  color-scheme: light;
+}
+@media (max-width: 430px) {
+  .desktop .resume-preview header { gap: 4px; padding-inline: 9px; }
+  .resume-preview [data-print] { padding-inline: 10px; font-size: 12px; }
+  .resume-preview [data-print] svg { display: none; }
+}
 .spoken { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .spoken .widget-title { grid-column: 1 / -1; margin: 0; }
 .spoken span { display: flex; align-items: center; gap: 4px; justify-content: space-between; font-size: 13px; padding: 7px 10px; background: #ffffff09; border-radius: 10px; }
@@ -1089,6 +1139,8 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
     .terminal { font-size: clamp(13px, 1.65vh, 15px); }
     .local-time { min-height: 130px; }
     .quick-tiles .widget-title { margin-bottom: 5px; }
+    .shortcuts:has(+ .resume-tile:not([hidden])) a { min-height: 44px; gap: 0; }
+    .resume-tile { min-height: 44px; padding-block: 6px; }
     .spoken .widget-title { margin-bottom: 0; }
     .recent .job { padding-block: 4px; }
     .interests .chips span { padding: 4px 8px; font-size: 12px; }

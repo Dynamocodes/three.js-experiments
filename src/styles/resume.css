@@ -1,0 +1,57 @@
+/* Standalone A4 document shared by the preview and print dialog. */
+@page { size: A4; margin: 14mm 16mm; }
+
+body {
+  margin: 0;
+  color: #233144;
+  background: white;
+  font: 10.5pt/1.38 Arial, sans-serif;
+}
+h1, h3, p, dl, dd { margin: 0; }
+header, section div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+}
+header {
+  align-items: center;
+  padding-bottom: 1em;
+  margin-bottom: 1em;
+  border-bottom: 2px solid #185957;
+}
+h1 { font: bold 2.5em/1.2 Georgia, serif; color: #132337; }
+header strong { color: #185957; font-size: 1.15em; }
+address { font-size: .92em; font-style: normal; text-align: right; }
+a { display: block; color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+h2 {
+  margin: 1.45em 0 .7em;
+  padding-bottom: .3em;
+  font-size: 1em;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #185957;
+  border-bottom: 1px solid #afbfbe;
+  break-after: avoid;
+}
+section { break-inside: avoid; }
+section + section { margin-top: .75em; }
+h3 { font-size: 1.04em; color: #132337; }
+h3 span { font-weight: normal; }
+h3 span::before { content: "· "; }
+time { white-space: nowrap; color: #465769; font-size: .92em; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .2em 1.25em; }
+dt { font-weight: bold; }
+
+@media screen {
+  body { padding: 6.67% 7.62%; font-size: clamp(12px, 1.76vw, 14px); }
+}
+@media screen and (max-width: 685px) {
+  header, section div { display: block; }
+  address { margin-top: .7em; text-align: left; }
+  h3 span { display: block; }
+  h3 span::before { content: none; }
+  dl { display: block; }
+  dd { margin-bottom: .6em; }
+}
