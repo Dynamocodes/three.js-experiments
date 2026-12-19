@@ -138,8 +138,8 @@ const contactLinks = ([
   ['github', profile.links.github, 'GitHub'],
   ['linkedin', profile.links.linkedin, 'LinkedIn'],
 ] as const).map(([symbol, url, title]) =>
-  `<a href="${url}" ${symbol === 'contact' ? '' : 'target="_blank" rel="noreferrer"'}>
-    ${icon(symbol)}${title}${icon('open', 16)}
+  `<a href="${url}" ${symbol === 'contact' ? 'title="Copy email address and open mail app"' : 'target="_blank" rel="noreferrer"'}>
+    ${icon(symbol)}${symbol === 'contact' ? `<span aria-live="polite">${title}</span>` : title}${icon('open', 16)}
   </a>`).join('');
 
 function overview() {
@@ -396,7 +396,22 @@ export function mountProfileDesktop(root: HTMLElement) {
   let active: Section;
   let resumeHash = '#desktop';
   let unlockTimer: number | undefined;
+  let mailTimer: number | undefined;
   let currentProject = 0;
+
+  async function copyEmail(link: HTMLAnchorElement) {
+    try {
+      await navigator.clipboard.writeText(link.pathname);
+    } catch {
+      // The native mailto action still works when clipboard access is blocked.
+      return;
+    }
+    if (!link.isConnected) return;
+    const label = link.querySelector('span')!;
+    label.textContent = 'Copied!';
+    window.clearTimeout(mailTimer);
+    mailTimer = window.setTimeout(() => { label.textContent = 'Mail'; }, 2000);
+  }
 
   function updateClock() {
     const clock = find<HTMLTimeElement>('.local-time time');
@@ -530,6 +545,7 @@ export function mountProfileDesktop(root: HTMLElement) {
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) target.close();
     }
     const link = target.closest('a');
+    if (link?.protocol === 'mailto:') void copyEmail(link);
     if (link && link.hash && link.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       event.preventDefault();
       navigate();
@@ -612,6 +628,7 @@ export function mountProfileDesktop(root: HTMLElement) {
     dispose() {
       events.abort();
       window.clearTimeout(unlockTimer);
+      window.clearTimeout(mailTimer);
       window.clearInterval(clockTimer);
       root.innerHTML = '';
     },
