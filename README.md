@@ -50,7 +50,10 @@ Append a fragment from the table to the site URL to open a section directly.
 Open a project and use the left and right arrow keys to browse. Escape
 closes a dialog, restores the expanded terminal or returns to the desktop.
 Type `help` in the terminal for commands or `settings` to choose widgets,
-column order, accent color and motion. The browser remembers those preferences.
+column order, accent color and motion. All widgets are on by default.
+Education lists every school beside Experience. **Details** opens the
+full education history. Tech stack sits directly below Featured projects.
+The browser remembers your preferences.
 
 Scroll down from Overview to open Editor, or up from Editor to return to
 Overview. In a long page, file or file tree, reach the edge first and then

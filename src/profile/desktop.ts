@@ -26,24 +26,29 @@ type Section = keyof typeof sections;
 const pages = Object.keys(sections) as Section[];
 const accents = { Mint: '#80f1c1', Sky: '#88ccff', Lilac: '#c4adff', Rose: '#ffaac4', Amber: '#ffcb82' };
 const widgetNames = {
-  projects: 'Featured projects',
   clock: 'Local time',
-  work: 'Experience',
-  stack: 'Tech stack',
+  links: 'Contact links',
   languages: 'Spoken languages',
   interests: 'Interests',
-  links: 'Contact links',
+  projects: 'Featured projects',
+  stack: 'Tech stack',
+  work: 'Experience',
+  education: 'Education',
 };
-const defaults = { accent: 'Mint', flipped: false, reduced: false, hidden: ['languages', 'interests', 'links'] };
+const defaults = { accent: 'Mint', flipped: false, reduced: false, hidden: [] as string[] };
 const key = 'revontulet.desktop';
 function preferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
+    // Earlier versions saved these defaults even when only the accent changed.
+    const oldDefaults = !saved.widgetVersion && Array.isArray(saved.hidden)
+      && saved.hidden.join(',') === 'languages,interests,links';
     return {
       accent: Object.hasOwn(accents, saved.accent) ? saved.accent : defaults.accent,
       flipped: saved.flipped === true,
       reduced: saved.reduced === true,
-      hidden: Array.isArray(saved.hidden) ? Object.keys(widgetNames).filter(id => saved.hidden.includes(id)) : defaults.hidden,
+      hidden: !oldDefaults && Array.isArray(saved.hidden)
+        ? Object.keys(widgetNames).filter(id => saved.hidden.includes(id)) : defaults.hidden,
     };
   } catch {
     return { ...defaults };
@@ -129,7 +134,7 @@ function jobs(compact = false) {
 }
 
 const contactLinks = ([
-  ['contact', profile.links.email, profile.links.email.slice(7)],
+  ['contact', profile.links.email, 'Mail'],
   ['github', profile.links.github, 'GitHub'],
   ['linkedin', profile.links.linkedin, 'LinkedIn'],
 ] as const).map(([symbol, url, title]) =>
@@ -138,31 +143,49 @@ const contactLinks = ([
   </a>`).join('');
 
 function overview() {
-  return `<div class="main-tiles">
+  return `<div class="overview-top">
     ${terminal()}
-    <section class="widget featured" data-widget="projects">
-      ${heading('projects', 'Featured projects', 'projects')}${gallery(true)}
-    </section>
-    <section class="widget" data-widget="interests">
-      ${heading('mountain', 'Interests')}${chips(hobbies)}
-    </section>
-    <section class="widget shortcuts" data-widget="links">${contactLinks}</section>
+    <div class="quick-tiles">
+      <section class="widget local-time" data-widget="clock" aria-label="Local time">
+        ${toulouseClock}
+        <div><span>${icon('pin', 15)}${profile.location}</span><time></time><span class="date"></span></div>
+      </section>
+      <div class="contact-tiles">
+        <section class="widget shortcuts" data-widget="links">
+          ${heading('contact', 'Contact')}
+          <div>${contactLinks}</div>
+        </section>
+      </div>
+      <section class="widget spoken" data-widget="languages">
+        ${heading('terminal', 'Spoken languages')}
+        ${profile.languages.map(l => `<span>${l.name}<b>${l.level}</b></span>`).join('')}
+      </section>
+      <section class="widget interests" data-widget="interests">
+        ${heading('mountain', 'Interests')}${chips(hobbies)}
+      </section>
+    </div>
   </div>
-  <div class="side-tiles">
-    <section class="widget local-time" data-widget="clock" aria-label="Local time">
-      ${toulouseClock}
-      <div><span>${icon('pin', 15)}${profile.location}</span><time></time><span class="date"></span></div>
-    </section>
-    <section class="widget recent" data-widget="work">
-      ${heading('work', 'Experience', 'work')}${jobs(true)}
-    </section>
-    <section class="widget tools" data-widget="stack">
-      ${heading('stack', 'Tech stack', 'stack')}<div class="marks">${techMarks}</div>
-    </section>
-    <section class="widget spoken" data-widget="languages">
-      ${heading('terminal', 'Spoken languages')}
-      ${profile.languages.map(l => `<span>${l.name}<b>${l.level}</b></span>`).join('')}
-    </section>
+  <div class="overview-bottom">
+    <div class="career-tiles">
+      <section class="widget recent" data-widget="work">
+        ${heading('work', 'Experience', 'work')}${jobs(true)}
+      </section>
+      <section class="widget education" data-widget="education">
+        ${heading('education', 'Education', 'education')}
+        <div class="schools">${learning.map(item =>
+          `<div><h3>${item.organization}</h3>
+            <span>${item.category}</span><time>${item.period.start.slice(0, 4)} – ${item.period.end?.slice(0, 4) ?? 'Now'}</time>
+          </div>`).join('')}</div>
+      </section>
+    </div>
+    <div class="project-tiles">
+      <section class="widget featured" data-widget="projects">
+        ${heading('projects', 'Featured projects', 'projects')}${gallery(true)}
+      </section>
+      <section class="widget tools" data-widget="stack">
+        ${heading('stack', 'Tech stack', 'stack')}<div class="marks">${techMarks}</div>
+      </section>
+    </div>
   </div>`;
 }
 
@@ -419,7 +442,7 @@ export function mountProfileDesktop(root: HTMLElement) {
         ? config[input.name] : !config.hidden.includes(input.name);
     }
     if (save) {
-      try { localStorage.setItem(key, JSON.stringify(config)); } catch { /* Session only. */ }
+      try { localStorage.setItem(key, JSON.stringify({ ...config, widgetVersion: 2 })); } catch { /* Session only. */ }
     }
   }
 

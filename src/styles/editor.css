@@ -328,7 +328,7 @@
   .overview-space .shortcuts { overflow-wrap: anywhere; }
 }
 @media (max-width: 370px) {
-  .overview-space .featured h2 svg, .overview-space .shortcuts svg { display: none; }
+  .overview-space .featured h2 svg { display: none; }
   .overview-space .spoken { grid-template-columns: 1fr; }
   .overview-space .links a { gap: 4px; }
   .overview-space .fetch dl { grid-template-columns: auto minmax(0,1fr); }
