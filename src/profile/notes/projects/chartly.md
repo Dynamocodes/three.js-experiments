@@ -1,9 +1,11 @@
-Chartly is a visual editor for Chart.js. Users change datasets, axes, styling and tooltip templates while watching the chart update.
+Built a visual editor for **eight chart types** in `Chart.js`.
 
 ## Generating controls from types
+- Read Chart.js option types with the `TypeScript Compiler API`.
+- Turned the types into a schema to generate `React` controls.
+- Previewed changes to multiple axes, dataset styles and tooltip templates.
+- Debounced edits so a burst of keystrokes triggered just one redraw.
 
-I used the `TypeScript Compiler API` to extract a schema from the chart library’s option types. A `React` component reads that schema and builds the corresponding controls.
-
-## Keeping the preview responsive
-
-The preview supports eight chart types. I grouped rapid changes so the chart redraws after a short pause in typing. The dataset editor preserves values when switching between lists, XY coordinates and JSON, including gaps in line charts.
+## Editing datasets
+- Preserved values when switching between lists, XY and `JSON`.
+- Preserved gaps in line charts when a dataset contained missing values.

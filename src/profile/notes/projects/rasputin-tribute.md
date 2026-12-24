@@ -1,5 +1,6 @@
-I cut footage from Breaking Bad into a two-minute, 47-second music video using `DaVinci Resolve`.
+Reached **1,026,937 views** and **30,333 likes** on YouTube.
 
-## Release
+- Cut Breaking Bad scenes to the beat of RASPUTIN in `DaVinci Resolve`.
+- Published the **2 min 47 sec** edit on the Dynamo channel on 31 July 2023.
 
-I published the finished RASPUTIN fan edit on the Dynamo YouTube channel on 31 July 2023.
+Audience figures recorded on 16 December 2026.

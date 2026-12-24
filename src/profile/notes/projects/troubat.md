@@ -1,9 +1,14 @@
-I noticed missing and inaccurate route information in climbing guides for Troubat in the Pyrenees. I’m developing a 3D guide that can be updated as routes change.
+Developing a **3D climbing guide** to Troubat in the French Pyrenees.
 
-## From photographs to a browser
+- Identified gaps and errors in local guidebooks while climbing at Troubat.
+- Contacted **two local route setters** about the guide.
 
-I’ve been in touch with two local route setters. The planned workflow is to photograph the cliffs by drone, reconstruct the rock faces with `RealityScan`, then simplify the mesh for an interactive view in `Three.js`.
+## Planned features
+- Reconstruct the cliffs from drone photos using `RealityScan`.
+- Reduce the polygon count for smooth rendering in `Three.js`.
+- Preserve the rock features climbers use to identify routes.
+- Publish route corrections online between print editions.
 
-## Route maintenance
-
-Sales of the printed guide help pay for route maintenance. I want to give the local association a choice about how to distribute a digital version while preserving that support.
+## Funding route maintenance
+- Sales of the printed guide Grimpe pyrénéenne help pay for route upkeep.
+- Plan to offer **Aure Verticale** control over the digital guide’s distribution.

@@ -1,9 +1,15 @@
-I built Careeroo to keep a local archive of the evidence behind my CV. A role can link to several projects, and each project can link to individual skills, achievements and sources.
+Built a local archive that links **each CV claim to its source**.
 
-## Checking the archive
+## Evidence for this portfolio
+- Linked roles, skills, projects and individual achievements in `YAML`.
+- Retrieved all **15 project records** for this site through the local `MCP` server.
+- Verified RASPUTIN’s audience figures against its source record.
 
-I wrote a `TypeScript` validator for duplicate IDs, invalid dates and references to missing records. The `Astro` dashboard lets me search the archive, follow a timeline and review entries with missing or unconfirmed details.
+## Record checks
+- Built a `TypeScript` validator using `TypeBox` schemas and `Ajv`.
+- Caught duplicate IDs, invalid dates and references to missing records.
+- Built an `Astro` timeline and review queue for unverified claims.
 
-## Preparing a CV
-
-The JSON export checks visibility, verification and consent for each record and each achievement separately. That lets me keep a detailed archive and control what goes into a CV draft.
+## AI-assisted CV drafting
+- Checked consent, visibility and verification for `JSON` exports.
+- Applied checks per achievement to exclude private results from CVs.

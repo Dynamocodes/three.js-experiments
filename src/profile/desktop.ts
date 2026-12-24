@@ -1,5 +1,4 @@
 import {
-  formatMonth,
   formatPeriod,
   hobbies,
   learning,
@@ -11,6 +10,7 @@ import {
 
 import { icon, techMarks, type Icon } from './icons';
 import { thumbnail } from './artwork';
+import { featuredProjects, mountProjectExplorer } from './projectExplorer';
 import { toulouseClock } from './toulouse';
 import { fileLink, isEditor, mountEditor } from './editor';
 import { resumeTemplate } from './resume';
@@ -115,8 +115,8 @@ function terminal() {
   </article>`;
 }
 
-function gallery(featured = false) {
-  return `<div class="gallery">${projects.slice(0, featured ? 3 : projects.length).map(p =>
+function gallery() {
+  return `<div class="gallery">${featuredProjects.map(p =>
     `<button class="project" data-project="${p.id}">
       ${thumbnail(p)}<strong>${p.title}${icon('open', 16)}</strong></button>`).join('')}</div>`;
 }
@@ -185,7 +185,7 @@ function overview() {
     </div>
     <div class="project-tiles">
       <section class="widget featured" data-widget="projects">
-        ${heading('projects', 'Featured projects', 'projects')}${gallery(true)}
+        ${heading('projects', 'Featured projects', 'projects')}${gallery()}
       </section>
       <section class="widget tools" data-widget="stack">
         ${heading('stack', 'Tech stack', 'stack')}<div class="marks">${techMarks}</div>
@@ -198,7 +198,7 @@ const chips = (items: string[]) => `<div class="chips">${items.map(item => `<spa
 function content(section: Section) {
   switch (section) {
     case 'desktop': return overview();
-    case 'projects': return `<section class="widget library">${heading('projects', 'Projects')}${gallery()}</section>`;
+    case 'projects': return '<section class="widget explorer" aria-label="Project files"></section>';
     case 'work': return `<section class="widget">${heading('work', 'Experience')}${jobs()}</section>`;
     case 'education': return `<section class="widget education-history">${heading('education', 'Education')}${learning.map(item =>
         `<div class="entry"><time>${formatPeriod(item.period)}</time><h3>${item.organization}</h3>
@@ -292,7 +292,6 @@ function buildDesktopMarkup() {
         <a href="#editor" aria-label="Editor" title="Editor (Alt + ↓)" aria-keyshortcuts="Alt+ArrowDown">${icon('editor',22)}<span>Editor</span></a>
       </nav>
       ${settings()}
-      <dialog class="widget detail" aria-label="Project details"></dialog>
       <dialog class="widget resume-preview" aria-label="Resume preview">
         <header>
           <h2>CV template</h2>
@@ -334,6 +333,8 @@ function bindWorkspaceScroll(desktop: HTMLElement, signal: AbortSignal) {
   // Decide at the start of a gesture. A scroll that reaches an edge stays in that pane.
   function destination(target: EventTarget | null) {
     if (!(target instanceof Element) || desktop.inert || desktop.querySelector('dialog[open]')) return;
+    // Let the file browser and its independent preview pane own their scroll gestures.
+    if (target.closest('.explorer')) return;
     const reading = desktop.classList.contains('in-editor');
     const pane = target.closest('.viewport, .tree-list, .note-preview, .note-source');
     if (pane && (reading ? pane.scrollTop > 1 : pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1)) return;
@@ -394,7 +395,6 @@ export function mountProfileDesktop(root: HTMLElement) {
   const stage = find('.stage');
   const viewport = find('.viewport');
   const prefs = find<HTMLDialogElement>('.preferences');
-  const detail = find<HTMLDialogElement>('.detail');
   const resume = find<HTMLDialogElement>('.resume-preview');
   const sheet = find<HTMLIFrameElement>('.resume-preview iframe');
   const audio = find('[data-audio]');
@@ -412,7 +412,8 @@ export function mountProfileDesktop(root: HTMLElement) {
   let resumeHash = '#desktop';
   let unlockTimer: number | undefined;
   let mailTimer: number | undefined;
-  let currentProject = 0;
+  let explorer: ReturnType<typeof mountProjectExplorer> | undefined;
+  let featuredSelection: string | undefined;
 
   async function copyEmail(link: HTMLAnchorElement) {
     try {
@@ -485,6 +486,8 @@ export function mountProfileDesktop(root: HTMLElement) {
       stage.setAttribute('aria-label', sections[id]);
       stage.style.setProperty('--shift', backwards ? '-25px' : '25px');
       stage.innerHTML = content(id);
+      explorer = id === 'projects' ? mountProjectExplorer(find('.explorer'), featuredSelection) : undefined;
+      featuredSelection = undefined;
       applyPreferences();
       updateClock();
     }
@@ -501,7 +504,6 @@ export function mountProfileDesktop(root: HTMLElement) {
     const wasLocked = desktop.inert;
     window.clearTimeout(unlockTimer);
     unlockTimer = undefined;
-    if (detail.open) detail.close();
     if (resume.open) resume.close();
     if (prefs.open) prefs.close();
     desktop.inert = !live;
@@ -536,24 +538,6 @@ export function mountProfileDesktop(root: HTMLElement) {
     if (!reading && !initial) stage.focus({ preventScroll: true });
   }
 
-  function showProject(index: number) {
-    const focused = detail.querySelector<HTMLElement>(':focus')?.dataset.step;
-    currentProject = (index + projects.length) % projects.length;
-    const p = projects[currentProject];
-    const dates = p.status === 'On hold'
-      ? `Started ${formatMonth(p.period.start)}`
-      : formatPeriod(p.period);
-    detail.innerHTML = `<header><span>~/projects &nbsp; ${currentProject + 1} / ${projects.length}</span>
-      ${button('close','Close project','data-close')}</header>
-      ${thumbnail(p)}<h2>${p.title}</h2><p>${p.description}</p>
-      <a class="read-file" href="${fileLink(p.id)}">${icon('editor', 17)} Open in editor ${icon('open', 14)}</a>
-      <footer><span>${p.organization ?? 'Personal project'}${p.status ? ' · ' + p.status : ''}<br>${dates}</span>
-        ${button('left','Previous project','data-step="-1"')}${button('right','Next project','data-step="1"')}</footer>`;
-    if (!detail.open) detail.showModal();
-    else find(focused ? `[data-step="${focused}"]` : '.detail [data-close]').focus({ preventScroll: true });
-    detail.scrollTop = 0;
-  }
-
   root.addEventListener('click', event => {
     const target = event.target as Element;
     if (target instanceof HTMLDialogElement) {
@@ -586,9 +570,9 @@ export function mountProfileDesktop(root: HTMLElement) {
       viewport.scrollTop = 0;
       if (!expanded) btn.focus({ preventScroll: true });
     }
-    if (data.project) showProject(projects.findIndex(p => p.id === data.project));
-    if (data.step) {
-      showProject(currentProject + Number(data.step));
+    if (data.project) {
+      featuredSelection = data.project;
+      location.hash = 'projects';
     }
     if (data.accent || 'reset' in data) {
       config = data.accent ? { ...config, accent: data.accent } : { ...defaults };
@@ -628,15 +612,12 @@ export function mountProfileDesktop(root: HTMLElement) {
       }
       return;
     }
-    if (prefs.open) return;
-    if (detail.open) {
-      if (event.key === 'ArrowLeft') showProject(currentProject - 1);
-      if (event.key === 'ArrowRight') showProject(currentProject + 1);
-    } else if (!desktop.classList.contains('is-live')) return;
-    else if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    if (prefs.open || !desktop.classList.contains('is-live')) return;
+    if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault();
       location.hash = event.key === 'ArrowUp' ? 'desktop' : 'editor';
     } else if (overviewSpace.inert) editor.keydown(event);
+    else if (explorer?.keydown(event)) event.preventDefault();
     else if (event.key === 'Escape') {
       if (stage.classList.contains('expanded')) find('[data-expand]').click();
       else if (active !== 'desktop') location.hash = 'desktop';

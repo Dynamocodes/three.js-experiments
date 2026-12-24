@@ -41,14 +41,17 @@ Append a fragment from the table to the site URL to open a section directly.
 | --- | --- | --- | --- |
 | Desktop | `#desktop` | `desktop` | Profile terminal and selected widgets |
 | Editor | `#editor` | `details` | Experience and project files |
-| Projects | `#projects` | `projects` | All animated previews and project details |
+| Projects | `#projects` | `projects` | Browse project folders in grid or list view |
 | Experience | `#work` | `work` | Employment history |
 | Education | `#education` | `education` | Schools and qualifications |
 | Tech stack | `#stack` | `stack` | Tools, frameworks and spoken languages |
 | About & contact | `#contact` | `contact` | Bio, interests, email, GitHub and LinkedIn |
 
-Open a project and use the left and right arrow keys to browse. Escape
-closes a dialog, restores the expanded terminal or returns to the desktop.
+The project explorer and each project folder in the editor sort projects by start date, newest first.
+Select a project to see its animation and details alongside the files.
+Use the arrow keys to browse or press **/** to search by name, organization
+or category. **Escape** closes search or details before returning to the desktop.
+It also closes dialogs and restores the expanded terminal.
 Type `help` in the terminal for commands or `settings` to choose widgets,
 column order, accent color and motion. All widgets are on by default.
 Education lists every school beside Experience. **Details** opens the
@@ -69,6 +72,8 @@ specific file, for example `#editor/projects/galileo.md`.
 Reloading discards them. To change the site, edit the Markdown bodies in
 [src/profile/notes](src/profile/notes). Filenames match the record ID after
 the first hyphen. The editor adds titles, dates and related links at runtime.
+Use a short opening sentence, then one `- ` bullet per fact. The preview
+supports `##` subheadings, `**bold**` highlights and inline code.
 It uses the profile summary for any new record without a Markdown file.
 
 Edit [profile data](src/profile/data.ts) to change the content. The first

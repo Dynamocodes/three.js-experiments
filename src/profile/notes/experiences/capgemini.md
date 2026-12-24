@@ -1,9 +1,8 @@
-During a three-year apprenticeship, I worked across development, validation and integration teams on Galileo’s Mission Uplink Control Facility. This ground software monitors and schedules the delivery of navigation data to satellites.
+Developed Galileo ground software during a **three-year apprenticeship**.
 
-## From a report to a tested fix
-
-I reproduced reported anomalies in a dedicated environment, traced them to their cause and implemented fixes in `Java`. I wrote unit and functional tests and ran client-approved validation procedures on a local deployment spanning several servers.
-
-## Keeping the platform maintainable
-
-I led the replacement of the deprecated JavaHelp documentation component and automated development environment setup with `Bash`. Both changes had to work across the components of a distributed system.
+- Worked across development, validation and integration teams.
+- Reproduced faults on multiple servers and fixed them in `Java`.
+- Traced errors in satellite clock and orbit data to an **extra factor of 60**.
+- Wrote unit and functional tests and ran client-approved validation procedures.
+- Automated Linux VM setup with **one command** in `Bash`.
+- Led the migration from `JavaHelp` across multiple modules.

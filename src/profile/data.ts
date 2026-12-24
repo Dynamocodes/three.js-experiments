@@ -21,6 +21,7 @@ export type ProjectItem = {
   category?: string;
   organization?: string;
   project_type: 'professional' | 'personal' | 'academic';
+  link?: { label: string; href: string };
   status?: 'On hold' | 'In development';
   period: Period;
   description: string;
@@ -124,7 +125,7 @@ export const projects: ProjectItem[] = [
     category: 'Client project',
     organization: 'Dynamo Solutions',
     project_type: 'professional',
-    period: { start: '2025-06' },
+    period: { start: '2025-06', end: '2025-06' },
     description: 'Chess and backgammon players can find opponents and venues, record scores with board photos, follow Elo ratings, chat and share match recaps.',
   },
   {
@@ -217,6 +218,7 @@ export const projects: ProjectItem[] = [
   {
     id: 'project-rasputin-tribute',
     title: 'Breaking Bad – RASPUTIN fan edit',
+    link: { label: 'Watch the edit on YouTube', href: 'https://www.youtube.com/watch?v=DiV_Ybt8O84' },
     category: 'Video editing',
     project_type: 'personal',
     period: { start: '2023-03', end: '2023-07-31' },
@@ -240,6 +242,10 @@ export const projects: ProjectItem[] = [
     description: 'Co-developed a Java multiplayer plugin for Spigot 1.8.8 with Hedip. It handles match settings, team selection, spectator mode and the flow of each match.',
   },
 ];
+
+export function newestProjectFirst(a: ProjectItem, b: ProjectItem) {
+  return b.period.start.localeCompare(a.period.start);
+}
 
 export const learning: LearningItem[] = [
   {
@@ -301,7 +307,7 @@ export const hobbies = ['Climbing', 'Calisthenics', 'Video editing', 'Cybersecur
 export function formatPeriod(period: Period): string {
   const start = formatMonth(period.start);
   if (period.end === null || period.end === undefined) return `${start} — present`;
-  if (!period.end) return start;
+  if (!period.end || period.end === period.start) return start;
   return `${start} — ${formatMonth(period.end)}`;
 }
 

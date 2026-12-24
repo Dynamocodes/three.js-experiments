@@ -1,9 +1,7 @@
-Hedip and I built a configurable multiplayer server plugin in `Java` for `Spigot 1.8.8`. We ran it on our own public server, which has since closed.
+Co-developed a multiplayer `Java` plugin for `Spigot 1.8.8` with Hedip.
 
-## Teams and spectators
-
-I connected the configuration and team selection menus to the running match. Switching teams had to update player assignments and account for players who were spectating.
-
-## Timed group healing
-
-I added a setting for a timed group heal. That change spanned the menu, configuration and the logic that prepares each match.
+- Synced the team selection menu with live match assignments.
+- Accounted for spectators when players switched teams.
+- Let organizers schedule a **group heal** from the match settings menu.
+- Saved the timing in the configuration and applied it during match setup.
+- Deployed the plugin on the team’s public server, now offline.

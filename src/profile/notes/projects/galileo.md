@@ -1,15 +1,14 @@
-The Mission Uplink Control Facility (MUCF) monitors and schedules navigation data sent to Galileo satellites. That data includes clock corrections and ephemerides, which describe the satellites’ orbits. I worked on the ground software across development, validation and integration.
+Contributed to Galileo’s **Mission Uplink Control Facility**.
+It monitors and schedules navigation data transmissions to satellites.
 
-## Tracing a timing error
+## Satellite clock and orbit errors
+- Reproduced the reported error on a dedicated multi-server deployment.
+- Traced faulty clock corrections and orbital data to the same timing bug.
+- Fixed a `Java` calculation that applied an **extra factor of 60**.
+- Verified the fix with `JUnit` unit tests, functional tests and integration tests.
+- Checked system requirements using client-approved tests.
 
-An anomaly in the data processing pipeline produced incorrect clock corrections and ephemeris values. I reproduced it on a dedicated multi-server deployment and traced it to an erroneous factor of 60 in a time calculation.
-
-I corrected the calculation and checked the fix through unit, functional and integration tests. I also ran client-approved test procedures against the functional specifications on a local deployment.
-
-## Reproducible development environments
-
-Setting up a new virtual machine meant cloning each component and checking out the correct branches by hand. I wrote a `Bash` script that performed those steps with a single command for the team.
-
-## Replacing JavaHelp
-
-The platform relied on a deprecated version of `JavaHelp` for embedded documentation. I selected a replacement and led its integration across the affected components so users could continue accessing help inside the applications.
+## Developer tools
+- Cut setup on a new Linux VM to **one command** with a `Bash` script.
+- Automated cloning and `Git` branch selection for each component.
+- Chose a `JavaHelp` replacement and led its rollout across modules.

@@ -1,9 +1,9 @@
-I worked on Contour+, a radiotherapy application that uses AI to outline anatomical structures. My focus was the part of the application that customers interact with.
+Improved the UI for **Contour+**, an AI tool for radiotherapy planning.
 
-## Product engineering
-
-I refined the interface and the steps users follow through the application. In a small product team, that meant working directly with the AI engineers and the backend engineer to connect the interface to their services.
+- Refined the steps customers follow in the app with a small product team.
+- Implemented the new workflows in `React` and `TypeScript`.
+- Connected the UI to services alongside AI and backend engineers.
+- Delivered changes that the product team validated and integrated.
 
 ## Tools
-
-I worked with `JavaScript`, `TypeScript`, `React`, `Redux` and `Node.js`.
+`JavaScript` · `TypeScript` · `React` · `Redux` · `Node.js`

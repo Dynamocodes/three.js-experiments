@@ -1,9 +1,10 @@
-I built Typ as a solo computer science project at the University of Helsinki. The app combines short typing drills with a history of each player’s performance.
+Built a typing trainer solo during an exchange at the **University of Helsinki**.
 
-## During a session
+## Live feedback
+- Built `React` drills with randomized words and **four timers** from 15 to 120 seconds.
+- Kept the caret on the current character as words scrolled across the screen.
+- Flagged each mistyped character and showed live words per minute.
 
-Choose a 15, 30, 60 or 120 second session. A moving caret follows the randomized words as they scroll. The interface highlights each character as you type and updates your words per minute.
-
-## After a session
-
-I connected account history and performance charts to a `GraphQL` API backed by `MongoDB`. Players can review a session and compare it with previous runs.
+## Comparing runs
+- Saved each user’s runs via a `GraphQL` API backed by `MongoDB`.
+- Plotted results in `Chart.js` so players could compare typing speed over time.

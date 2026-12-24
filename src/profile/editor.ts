@@ -1,4 +1,4 @@
-import { formatMonth, formatPeriod, projects, work } from './data';
+import { formatMonth, formatPeriod, newestProjectFirst, projects, work } from './data';
 import { icon } from './icons';
 import '../styles/editor.css';
 
@@ -7,12 +7,14 @@ const notes = import.meta.glob<string>('./notes/*/*.md', { query: '?raw', import
 const files = [
   ...work.map(job => ({
     id: job.id, title: job.organization,
+    link: undefined,
     folder: 'experiences',
     context: [job.title, job.location, formatPeriod(job.period)],
     description: job.description,
   })),
-  ...projects.map(project => ({
+  ...[...projects].sort(newestProjectFirst).map(project => ({
     id: project.id, title: project.title,
+    link: project.link,
     folder: project.project_type === 'professional' ? 'professional' : 'personal',
     context: [
       project.organization ?? 'Personal project',
@@ -56,19 +58,37 @@ function escapeText(value: string) {
 
 // A deliberately small Markdown subset. Draft text never supplies tags, URLs or attributes.
 function preview(file: FileEntry, source: string) {
-  const rows = source.split(/\r?\n/).map(line => {
-    const text = escapeText(line).replace(/\x60([^\x60]+)\x60/g, '<code>$1</code>');
-    if (text.startsWith('# ')) return `<h2><i>#</i> ${text.slice(2)}</h2>`;
-    if (text.startsWith('## ')) return `<h3><i>##</i> ${text.slice(3)}</h3>`;
-    if (text.startsWith('&gt; ')) return `<div class="note-meta">${text.slice(5)}</div>`;
-    return `<p>${text || '<br>'}</p>`;
-  });
+  const rows: string[] = [];
+  let inList = false;
+  function row(content: string, bullet = false) {
+    if (bullet !== inList) rows.push(bullet ? '<ul>' : '</ul>');
+    inList = bullet;
+    const tag = bullet ? 'li' : 'div';
+    rows.push(`<${tag} class="note-line">${content}</${tag}>`);
+  }
+
+  for (const line of source.split(/\r?\n/)) {
+    const text = escapeText(line).replace(/\x60([^\x60]+)\x60|\*\*([^*]+)\*\*/g,
+      (_, code, bold) => code ? `<code>${code}</code>` : `<strong>${bold}</strong>`);
+    if (text.startsWith('# ')) row(`<h2>${text.slice(2)}</h2>`);
+    else if (text.startsWith('## ')) row(`<h3>${text.slice(3)}</h3>`);
+    else if (text.startsWith('&gt; ')) row(`<div class="note-meta">${text.slice(5)}</div>`);
+    else if (text.startsWith('- ')) row(`<p>${icon('right', 14)}${text.slice(2)}</p>`, true);
+    else row(text ? `<p>${text}</p>` : '');
+  }
+  if (file.link) {
+    row('');
+    row(`<div><a href="${file.link.href}" target="_blank" rel="noreferrer">${file.link.label}${icon('open', 13)}</a></div>`);
+  }
   const links = connections(file);
   if (links.length) {
-    rows.push('<p><br></p>', '<h3><i>##</i> Related files</h3>',
-      ...links.map(item => `<div><a href="${item.href}">${icon('markdown', 16)}${item.name}${icon('open', 13)}</a></div>`));
+    row('');
+    row('<h3>Related files</h3>');
+    row(`<div class="note-links">${links.map(item =>
+      `<a href="${item.href}">${icon('markdown', 16)}${item.name}</a>`).join('')}</div>`);
   }
-  return rows.map((row, i) => `<div class="note-line"><span aria-hidden="true">${i + 1}</span>${row}</div>`).join('');
+  if (inList) rows.push('</ul>');
+  return rows.join('');
 }
 
 function folderSummary(name: string, count: number) {
@@ -113,7 +133,10 @@ function markup() {
       <div class="document-pane">
         <nav class="file-tabs" aria-label="Open files"></nav>
         <article class="note-preview" tabindex="0"></article>
-        <textarea class="note-source" aria-label="Edit Markdown draft" spellcheck="false" hidden></textarea>
+        <div class="note-editor" hidden>
+          <div class="source-lines" aria-hidden="true"></div>
+          <textarea class="note-source" aria-label="Edit Markdown draft" spellcheck="false"></textarea>
+        </div>
       </div>
     </div>
     <footer class="editor-status">
@@ -129,6 +152,8 @@ export function mountEditor(root: HTMLElement, signal: AbortSignal) {
   root.innerHTML = markup();
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const article = get('.note-preview');
+  const editor = get('.note-editor');
+  const lines = get('.source-lines');
   const source = get<HTMLTextAreaElement>('.note-source');
   const search = get<HTMLInputElement>('.file-search input');
   const tree = get('.tree');
@@ -179,8 +204,18 @@ export function mountEditor(root: HTMLElement, signal: AbortSignal) {
     }
   }
 
+  // Mirror the textarea's wrapping so only real newlines advance the gutter.
+  function updateLines() {
+    lines.replaceChildren(...source.value.split('\n').map(line => {
+      const row = document.createElement('div');
+      row.textContent = line;
+      return row;
+    }));
+  }
+
   function updatePosition() {
     const area = editing ? source : article;
+    if (editing) lines.scrollTop = source.scrollTop;
     const range = area.scrollHeight - area.clientHeight;
     get('.file-position').textContent = range > 0 ? Math.round(area.scrollTop * 100 / range) + '%' : 'All';
   }
@@ -195,10 +230,11 @@ export function mountEditor(root: HTMLElement, signal: AbortSignal) {
   function display(edit: boolean) {
     editing = edit;
     const text = drafts.get(active) ?? active.text;
-    source.hidden = !editing;
+    editor.hidden = !editing;
     article.hidden = editing;
     if (editing) {
       source.value = text;
+      updateLines();
       source.focus({ preventScroll: true });
     } else {
       article.setAttribute('aria-label', active.title);
@@ -261,6 +297,7 @@ export function mountEditor(root: HTMLElement, signal: AbortSignal) {
     display(!editing);
   });
   source.addEventListener('input', () => {
+    updateLines();
     const wasDraft = drafts.has(active);
     if (source.value === active.text) drafts.delete(active);
     else drafts.set(active, source.value);

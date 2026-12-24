@@ -1,9 +1,12 @@
-I worked on an iOS app that brings student events together in one place. Students, clubs and associations use it for everything from conferences and tournaments to concerts and parties.
+Rebuilt the **entire legacy backend** for an iOS campus events app.
+Ensured a seamless deployment for students and event organizers.
 
-## Finding an event
+## Backend rebuild and integration
+- Replaced the legacy data model with **over 60 relational tables** in `Supabase`.
+- Wrote database functions that the mobile app calls directly via RPC.
+- Connected the existing `React Native` frontend to the new backend in `TypeScript`.
 
-Students can browse campus events and share them with friends. Clubs and associations can publish their own events in the same space.
-
-## Running an event
-
-The organizer tools combine payments and QR codes with targeted notifications. Organizers can send updates to the people attending a particular event.
+## Ticketing and event management
+- Students could discover campus events, share them and pay for tickets.
+- Clubs could publish events and manage QR codes for tickets.
+- Organizers could send updates just to people attending a specific event.

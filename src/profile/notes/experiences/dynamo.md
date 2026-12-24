@@ -1,9 +1,12 @@
-I founded Dynamo Solutions to build mobile and web products for clients. I work directly with clients to define what the product needs to do, design the architecture and carry it through deployment.
+Founded Dynamo Solutions to provide **IT consulting and custom software**.
 
-## From local games to campus events
+- Tailor each solution to the client’s goals, workflows and constraints.
+- Advise clients on IT strategy and technology choices.
+- Design, build and deploy web and mobile apps.
 
-For Vito, I built tools that help chess and backgammon players meet in person, organize tournaments and track their results. On Beeven, I worked on the other side of organizing an event, from ticket payments to QR codes and updates for attendees.
-
-## Where AI fits
-
-The role of AI varies across these products. Zilu checks whether a live photo meets a challenge. MyPsyBot uses personal context to guide conversations and exercises. In Cockpit, I integrated an assistant that runs accounting tasks from an email or client record.
+## Selected work
+- **Cockpit** · Unified email, calendars and client records in one accounting workspace serving 800 concurrent users.
+- **Beeven** · Rebuilt a campus events app’s entire legacy backend and ensured a seamless deployment for users.
+- **Zilu** · Helped rebuild Lockin’s web platform as a mobile app for AI-verified photo challenges.
+- **MyPsyBot** · Delivered several major features for an AI wellbeing companion.
+- **Vito** · Designed map-based matchmaking and the full tournament workflow for chess and backgammon.

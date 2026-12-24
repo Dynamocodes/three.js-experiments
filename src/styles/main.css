@@ -583,6 +583,13 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
   --surface: rgba(13, 19, 36, .9);
   --line: rgba(184, 203, 255, .15);
   --sub: #a4b2d0;
+  --window-bg: #0b1120f7;
+  --window-panel: #10182b;
+  --window-bar: #182035;
+  --window-border: #a3bcdd42;
+  --window-field: #080f1c99;
+  --window-text: #c7d4ee;
+  --selection: color-mix(in srgb, var(--accent) 13%, transparent);
   --mono: "IBM Plex Mono", Consolas, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
   position: relative;
@@ -634,7 +641,7 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 }
 .waybar, .dock, .dock a, .waybar div, [data-audio], .wave,
 .widget-title, .widget-title a, .marks, .language, .links a,
-.desktop dialog header, .detail footer, .preferences label, .colors {
+.desktop dialog header, .preferences label, .colors {
   display: flex;
   align-items: center;
 }
@@ -866,7 +873,7 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 }
 .job + .job, .entry + .entry, .language + .language, .links a + a { border-top: 1px solid var(--line); }
 .job:last-child, .entry:last-child { padding-bottom: 0; }
-.job span:not(.org), .job time, .entry time, .detail footer { font-size: 13px; color: var(--sub); }
+.job span:not(.org), .job time, .entry time { font-size: 13px; color: var(--sub); }
 .job time { font-size: 12px; }
 .job p { grid-column: 2 / -1; }
 .recent .job {
@@ -935,11 +942,10 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 }
 
 /* Animated project previews */
-.featured h2 svg, .library h2 svg { color: #faca8c; }
+.featured h2 svg { color: #faca8c; }
 .featured { display: flex; flex-direction: column; flex: 1 0 auto; }
 .featured .gallery { flex: 1; }
 .featured .poster { flex: 1 0 auto; max-height: 210px; }
-.library { grid-column: 1 / -1; }
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.15vw, 21px); }
 .project { text-align: left; display: flex; flex-direction: column; min-width: 0; border-radius: 14px; }
 .project strong { margin-top: 11px; display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 16px; }
@@ -962,8 +968,6 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 }
 .poster svg { position: absolute; width: 100%; height: 100%; transition: transform .52s var(--ease); }
 .project:is(:hover, :focus-visible) .poster svg { transform: scale(1.09); }
-.library .gallery { row-gap: 28px; }
-.library .project strong { font-size: 19px; }
 .float { animation: float 3.8s ease-in-out infinite alternate; }
 .draw { stroke-dasharray: 1; animation: trace 5s ease-in-out infinite; }
 .spin { animation: rotate 19s linear infinite; }
@@ -979,8 +983,8 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 }
 .education-history h2 svg { color: #ffaec0; }
 .education-history .entry:first-of-type { padding-top: 0; }
-.stage:not([data-section=desktop]) h2, .detail h2 { font-size: 24px; }
-.stage:not([data-section=desktop]) p, .detail p { line-height: 1.65; }
+.stage:not([data-section=desktop]) h2 { font-size: 24px; }
+.stage:not([data-section=desktop]) p { line-height: 1.65; }
 .entry { padding: 18px 0; }
 .entry h3 { margin: 4px 0; font-size: 17px; }
 .entry time, .language b { color: var(--accent); }
@@ -1065,7 +1069,7 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 .bio p + p { margin-top: 14px; color: var(--accent); }
 .desktop dialog {
   margin: auto;
-  background: #10182b;
+  background: var(--window-panel);
   color: inherit;
   width: min(94vw, 540px);
   max-height: 90dvh;
@@ -1074,12 +1078,7 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
 .desktop dialog[open] { animation: enter .34s var(--ease); }
 .desktop dialog::backdrop { background: #030715a6; backdrop-filter: blur(7px); }
 .desktop dialog header { margin-bottom: 16px; }
-.detail header { color: var(--sub); font: 13px var(--mono); }
-.detail .project-label { display: block; margin-top: 20px; color: var(--accent); }
-.detail h2 { margin: 4px 0; }
-.detail footer { margin-top: 20px; gap: 10px; }
-.detail footer span { margin-right: auto; }
-.detail .icon-btn, .preferences .icon-btn { background: #ffffff10; }
+.preferences .icon-btn { background: #ffffff10; }
 .desktop .preferences { width: min(94vw, 365px); }
 .preferences h3 { color: var(--sub); margin: 16px 0 8px; font-size: 14px; }
 .colors { gap: 12px; }
@@ -1199,7 +1198,6 @@ body:has(.desktop.is-live) > .sound-toggle { display: none; }
   .featured .project:first-child .poster { aspect-ratio: 2.4; }
   .viewport { padding: 12px; }
   .widget-title a { font-size: 12px; }
-  .library .project strong { font-size: 16px; }
   .titlebar { font-size: 11px; padding-left: 14px; }
   .lights i { width: 8px; height: 8px; }
   .titlebar span { gap: 5px; }

@@ -1,13 +1,13 @@
-Revontulet is the landscape behind this desktop. I built a winter night beside a lake in Finnish Lapland as a reusable `Three.js` scene.
+Built this portfolio’s `Three.js` scene around a winter night in Finnish Lapland.
 
-## Rebuilding the same landscape
+## Landscape and sound
+- Seeded the terrain and trees to keep the landscape identical between runs.
+- Tuned `GLSL` aurora shaders against the same scene on each run.
+- Built separate editors for camera angles and object placement.
+- Synthesized wind, owl calls and wolf howls with the `Web Audio API`.
 
-A seed controls the terrain and placement of snow-covered trees. I can regenerate the same landscape while tuning the northern lights with custom `GLSL` shaders. I also built separate tools for camera framing and prop placement.
-
-## Throwing a snowball
-
-Click the landscape to throw a snowball. Raycasting determines where it lands. Hitting the lake sends ripples across the surface, and hitting the snowman makes it wobble.
-
-## Sound
-
-I synthesized wind, owl calls and wolf howls with the `Web Audio API`. The scene starts muted so visitors can choose when to listen.
+## On the lock screen
+- Used raycasting to calculate where each snowball lands.
+- Made hits ripple across the lake or knock the snowman off balance.
+- Paused rendering in **hidden tabs** and kept sound muted by default.
+- Displayed a still landscape for visitors who prefer reduced motion.

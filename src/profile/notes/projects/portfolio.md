@@ -1,9 +1,6 @@
-I built a bilingual website for Dynamo Solutions to present my work in English and French.
+Built a **bilingual website** for Dynamo Solutions in `React`.
 
-## A shared catalogue
-
-I organized roles, projects and technologies into a typed catalogue in `TypeScript`. Reusable `React` detail pages display each entry, with `React Router` handling navigation.
-
-## Language and appearance
-
-I used `i18next` for translations. The site remembers the visitor’s theme selection between visits.
+- Shared a `TypeScript` catalogue of projects, roles and tools.
+- Used `React Router` to reuse the same detail page across projects.
+- Kept navigation consistent across English and French with `i18next`.
+- Saved each visitor’s theme preference and restored it on their next visit.
